@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#fbfcff">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>1312chat · 1-Time-Message</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/one-time.css">
+  <script type="module" src="/one-time.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <a class="brand" href="/" aria-label="1312chat Startseite"><img class="brand-logo" src="/logo.png" width="40" height="41" alt="">1312<span>chat</span></a>
+    </header>
+    <main class="one-time" aria-labelledby="page-title">
+      <h1 id="page-title">1-Time-Message</h1>
+      <noscript><p>Diese Seite benötigt JavaScript für die Verschlüsselung im Browser.</p></noscript>
+      <p id="status" role="status" hidden></p>
+      <div class="frame">
+      <button id="show-info" class="corner-button corner-info" type="button" aria-label="Infos" title="Infos" aria-haspopup="dialog" aria-controls="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.500" r="1.300" fill="currentColor" stroke="none"/><path d="M12 11v7"/></svg></button>
+      <a id="close-page" class="corner-button corner-close" href="/" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></a>
+      <form id="create" class="one-time-card" autocomplete="off" hidden>
+        <p>Schreibe eine private Nachricht, die sich genau einmal öffnen lässt.</p>
+        <label for="text">Nachricht</label>
+        <textarea id="text" class="edge" rows="6" maxlength="4000" required spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div class="one-time-actions">
+          <div>
+            <label for="ttl">Link gültig für</label>
+            <select id="ttl" class="edge">
+              <option value="5">5 Minuten</option>
+              <option value="15">15 Minuten</option>
+              <option value="60">1 Stunde</option>
+              <option value="240">4 Stunden</option>
+              <option value="720">12 Stunden</option>
+              <option value="1440" selected>1 Tag</option>
+              <option value="10080">7 Tage</option>
+            </select>
+          </div>
+          <button class="button primary" type="submit">Verschlüsseln und Links erstellen</button>
+        </div>
+      </form>
+      <section id="links" class="one-time-card" aria-labelledby="links-title" hidden>
+        <h2 id="links-title" tabindex="-1">Deine Links</h2>
+        <p>Gültig bis <time id="expiry"></time>.</p>
+        <div class="one-time-field">
+          <h3>1-Time-Link</h3>
+          <p>Schick ihn privat an die andere Person. Er lässt sich einmal öffnen.</p>
+          <button type="button" class="button edge copy-button" data-copy="message-link" data-name="1-Time-Link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>1-Time-Link kopieren</span></button>
+          <input id="message-link" class="edge" type="text" readonly autocomplete="off" spellcheck="false" aria-label="1-Time-Link" hidden>
+        </div>
+        <div class="one-time-field destroy-field">
+          <p>Nur für dich: Der Zerstörungslink löscht die Nachricht, solange sie ungelesen ist.</p>
+          <button type="button" class="destroy-copy" data-copy="destroy-link" data-name="Zerstörungslink"><span>Zerstörungslink kopieren</span></button>
+          <input id="destroy-link" class="edge" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Zerstörungslink" hidden>
+        </div>
+      </section>
+      <section id="read" class="one-time-card" aria-labelledby="read-title" hidden>
+        <h2 id="read-title">Private Nachricht</h2>
+        <p>Du kannst diese Nachricht einmal öffnen. Beim Neuladen oder Schließen verschwindet sie.</p>
+        <button id="open" class="button primary" type="button">Nachricht öffnen</button>
+      </section>
+      <section id="revealed" class="one-time-card" aria-labelledby="revealed-title" hidden>
+        <h2 id="revealed-title" tabindex="-1">Deine Nachricht</h2>
+        <p id="message-text" dir="auto"></p>
+      </section>
+      <section id="done" class="ended" hidden>
+        <div class="clean-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="clean-shield" pathLength="1" d="M23 6 9 11v11c0 9 5.600 16.500 14 20 8.400-3.500 14-11 14-20V11Z"/><path class="clean-check" pathLength="1" d="m16.500 23.500 4.800 4.800 9-9.600"/><path class="clean-spark" d="M41 3.500c.6 2.900 1.600 3.900 4.500 4.500-2.900.6-3.900 1.600-4.500 4.500-.6-2.900-1.600-3.900-4.500-4.500 2.900-.6 3.900-1.600 4.500-4.500Z" fill="currentColor" stroke="none"/><path class="clean-spark" d="M42 33c.4 1.900 1.100 2.600 3 3-1.900.4-2.600 1.100-3 3-.4-1.900-1.100-2.600-3-3 1.900-.4 2.600-1.100 3-3Z" fill="currentColor" stroke="none"/></svg></div>
+        <p id="done-message" role="status" tabindex="-1"></p>
+      </section>
+      </div>
+      <a id="create-another" class="one-time-back" href="/1time" hidden>Neue 1-Time-Message</a>
+      <button id="retry" class="button quiet" type="button" hidden>Erneut versuchen</button>
+      <a id="start-over" class="one-time-back" href="/1time" hidden>Eigene 1-Time-Message</a>
+    </main>
+  </div>
+  <dialog id="info" class="room-info" aria-labelledby="info-title">
+    <div class="modal-header"><h2 id="info-title">So funktioniert’s</h2><button data-close class="corner-button corner-close modal-close" type="button" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button></div>
+    <div class="tabs" role="radiogroup" aria-label="Thema">
+      <label><input type="radio" name="info-tab" value="chat">Chat</label>
+      <label><input type="radio" name="info-tab" value="one" checked>1-Time</label>
+      <label><input type="radio" name="info-tab" value="tech">Technologie</label>
+    </div>
+    <div class="modal-content">
+      <div id="info-one-time" class="tab-panel tab-one">
+      <figure class="flow flow-one">
+        <ol class="flow-steps"><li>Nachricht schreiben</li><li>Browser verschlüsselt, Server speichert</li><li>1-Time-Link privat schicken</li><li>Einmal öffnen und lesen</li><li>Vom Server gelöscht, Link verbraucht</li></ol>
+        <svg viewBox="0 6 360 144" role="img" aria-label="Ablauf der 1-Time-Message: schreiben, verschlüsselt speichern, Link schicken, einmal öffnen, danach ist die Nachricht vom Server gelöscht und der Link verbraucht.">
+          <path class="flow-line" d="M75 96h76M209 96h76"/><path class="flow-line flow-way" d="M70 74Q180-10 290 74"/>
+          <g class="flow-node" transform="translate(48 96)"><circle r="27"/><circle cy="-7" r="7.500"/><path d="M-14 14c1.500-8 7-11.500 14-11.500S12.500 6 14 14"/></g>
+          <g class="flow-node" transform="translate(180 96)"><rect x="-29" y="-27" width="58" height="54" rx="14"/><path d="M-15 17h20M13 17h2"/></g>
+          <g class="flow-node" transform="translate(312 96)"><circle r="27"/><circle cy="-7" r="7.500"/><path d="M-14 14c1.500-8 7-11.500 14-11.500S12.500 6 14 14"/></g>
+          <text x="48" y="143">Du</text><text x="180" y="143">Server</text><text x="312" y="143">Gegenüber</text>
+          <g class="flow-arc-x"><g class="flow-arc-y"><g class="flow-link"><rect x="-19" y="-13" width="38" height="26" rx="13"/><path d="M-1.500 3.500-4 6a3.500 3.500 0 0 1-5-5l3-3a3.500 3.500 0 0 1 5 0M1.500-3.500 4-6a3.500 3.500 0 0 1 5 5l-3 3a3.500 3.500 0 0 1-5 0"/></g></g></g>
+          <g transform="translate(180 96)"><g class="flow-stored"><g class="flow-lock"><rect x="-13" y="-13" width="26" height="26" rx="13"/><path d="M-5-1h10v7H-5zM-3-1v-2.500a3 3 0 0 1 6 0V-1"/></g></g></g>
+          <g transform="translate(48 42)"><g class="flow-fx flow-write"><g class="flow-note"><path d="M-15-12h30a5 5 0 0 1 5 5V5a5 5 0 0 1-5 5H-8l-7 6v-6a5 5 0 0 1-5-5V-7a5 5 0 0 1 5-5Z"/><path class="flow-ink" pathLength="1" d="M-11-4h22M-11 2H3"/></g></g><g class="flow-fx flow-keep"><g class="flow-key"><circle r="11"/><path d="M-1.500 0h7.500M3.500 0v3M6 0v2.500"/><circle class="flow-key-bow" cx="-4" r="2.600"/></g></g></g>
+          <g transform="translate(0 96)"><g class="flow-fx flow-up"><g class="flow-lock"><rect x="-13" y="-13" width="26" height="26" rx="13"/><path d="M-5-1h10v7H-5zM-3-1v-2.500a3 3 0 0 1 6 0V-1"/></g></g><g class="flow-fx flow-down"><g class="flow-lock"><rect x="-13" y="-13" width="26" height="26" rx="13"/><path d="M-5-1h10v7H-5zM-3-1v-2.500a3 3 0 0 1 6 0V-1"/></g></g></g>
+          <g transform="translate(312 42)"><g class="flow-fx flow-read"><g class="flow-note"><path d="M-15-12h30a5 5 0 0 1 5 5V5a5 5 0 0 1-5 5H-8l-7 6v-6a5 5 0 0 1-5-5V-7a5 5 0 0 1 5-5Z"/><path class="flow-ink" pathLength="1" d="M-11-4h22M-11 2H3"/></g></g><g class="flow-fx flow-spent"><rect x="-19" y="-13" width="38" height="26" rx="13"/><path d="M-1.500 3.500-4 6a3.500 3.500 0 0 1-5-5l3-3a3.500 3.500 0 0 1 5 0M1.500-3.500 4-6a3.500 3.500 0 0 1 5 5l-3 3a3.500 3.500 0 0 1-5 0"/><path class="flow-strike" pathLength="1" d="M-15 11 15-11"/></g></g>
+          <g transform="translate(207 68)"><g class="flow-fx flow-clear"><circle r="14"/><path d="m-6 0 4 4.500 8-9"/></g></g>
+        </svg>
+      </figure>
+      <details class="more"><summary class="button quiet"><span class="more-closed">Mehr</span><span class="more-open">Weniger</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="more-content">
+      <section><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.500 12 4l9 6.500V20H3ZM3 10.500l9 6 9-6"/></svg>1× lesbar</h3>
+        <p>Die Nachricht erscheint <strong>erst beim Klick auf „Nachricht öffnen“</strong>. In dem Moment wird sie vom Server gelöscht und lässt sich <strong>kein zweites Mal öffnen</strong>.</p>
+        <p>Messenger wie WhatsApp laden beim Verschicken oft eine Vorschau des Links. <strong>Das zählt nicht als Öffnen</strong>.</p>
+      </section>
+      <section><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.500 4.500 0 0 0 6.500 0l3-3A4.600 4.600 0 0 0 13 4.500l-1 1M14 10a4.500 4.500 0 0 0-6.500 0l-3 3A4.600 4.600 0 0 0 11 19.500l1-1"/></svg>Zwei Links</h3>
+        <ul class="info-summary">
+          <li><strong>Den 1-Time-Link schickst du privat</strong> an die andere Person. Er enthält den Schlüssel.</li>
+          <li><strong>Der Zerstörungslink bleibt bei dir</strong>. Sein Aufruf löscht die ungelesene Nachricht sofort.</li>
+        </ul>
+      </section>
+      </div>
+      </details>
+      </div>
+      <div class="tab-panel tab-chat">
+      <figure class="flow flow-chat">
+        <ol class="flow-steps"><li>Link privat teilen</li><li>Gegenüber tritt bei, Schlüssel entstehen</li><li>Beide tippen auf dieselbe Zahl</li><li>Verschlüsselt schreiben</li><li>Beenden oder 1 Stunde: alles weg</li></ol>
+        <svg viewBox="0 6 360 144" role="img" aria-label="Ablauf im Chat: Link teilen, Gegenüber tritt bei, beide wählen dieselbe Zahl, verschlüsselt schreiben, danach ist alles gelöscht.">
+          <path class="flow-line" d="M75 96h76M209 96h76"/><path class="flow-line flow-way" d="M70 74Q180-10 290 74"/>
+          <path class="flow-secure" d="M75 96h76M209 96h76"/>
+          <g class="flow-node" transform="translate(48 96)"><circle r="27"/><circle cy="-7" r="7.500"/><path d="M-14 14c1.500-8 7-11.500 14-11.500S12.500 6 14 14"/></g>
+          <g class="flow-node" transform="translate(180 96)"><rect x="-29" y="-27" width="58" height="54" rx="14"/><path d="M-15 17h20M13 17h2"/></g>
+          <g class="flow-node" transform="translate(312 96)"><g class="flow-join"><circle r="27"/><circle cy="-7" r="7.500"/><path d="M-14 14c1.500-8 7-11.500 14-11.500S12.500 6 14 14"/></g></g>
+          <text x="48" y="143">Du</text><text x="180" y="143">Server</text><text x="312" y="143">Gegenüber</text>
+          <g class="flow-arc-x"><g class="flow-arc-y"><g class="flow-link"><rect x="-19" y="-13" width="38" height="26" rx="13"/><path d="M-1.500 3.500-4 6a3.500 3.500 0 0 1-5-5l3-3a3.500 3.500 0 0 1 5 0M1.500-3.500 4-6a3.500 3.500 0 0 1 5 5l-3 3a3.500 3.500 0 0 1-5 0"/></g></g></g>
+          <g transform="translate(0 96)"><g class="flow-fx flow-key-out"><g transform="translate(0 -13)"><g class="flow-key"><circle r="11"/><path d="M-1.500 0h7.500M3.500 0v3M6 0v2.500"/><circle class="flow-key-bow" cx="-4" r="2.600"/></g></g></g><g class="flow-fx flow-key-back"><g transform="translate(0 13)"><g class="flow-key"><circle r="11"/><path d="M-1.500 0h7.500M3.500 0v3M6 0v2.500"/><circle class="flow-key-bow" cx="-4" r="2.600"/></g></g></g></g>
+          <g transform="translate(48 42)"><g class="flow-fx flow-deal"><g transform="translate(-25 0)"><circle r="11"/><text y="4">17</text></g><g transform="translate(0 0)"><circle r="11"/><text y="4">42</text></g><g transform="translate(25 0)"><circle r="11"/><text y="4">68</text></g></g><g class="flow-pick"><circle r="15"/><text y="5">42</text></g></g>
+          <g transform="translate(312 42)"><g class="flow-fx flow-deal"><g transform="translate(-25 0)"><circle r="11"/><text y="4">17</text></g><g transform="translate(0 0)"><circle r="11"/><text y="4">42</text></g><g transform="translate(25 0)"><circle r="11"/><text y="4">68</text></g></g><g class="flow-pick flow-pick-b"><circle r="15"/><text y="5">42</text></g></g>
+          <g transform="translate(180 32)"><g class="flow-fx flow-match"><circle r="13"/><path d="m-5.500 0 3.700 4 7.300-8"/></g></g>
+          <g transform="translate(180 96)"><g class="flow-stored"><g class="flow-lock"><rect x="-13" y="-13" width="26" height="26" rx="13"/><path d="M-5-1h10v7H-5zM-3-1v-2.500a3 3 0 0 1 6 0V-1"/></g></g></g>
+          <g transform="translate(48 42)"><g class="flow-fx flow-write"><g class="flow-note"><path d="M-15-12h30a5 5 0 0 1 5 5V5a5 5 0 0 1-5 5H-8l-7 6v-6a5 5 0 0 1-5-5V-7a5 5 0 0 1 5-5Z"/><path class="flow-ink" pathLength="1" d="M-11-4h22M-11 2H3"/></g></g><g class="flow-fx flow-reply"><g class="flow-note"><path d="M-15-12h30a5 5 0 0 1 5 5V5a5 5 0 0 1-5 5H-8l-7 6v-6a5 5 0 0 1-5-5V-7a5 5 0 0 1 5-5Z"/><path class="flow-ink" pathLength="1" d="M-11-4h22M-11 2H3"/></g></g></g>
+          <g transform="translate(312 42)"><g class="flow-fx flow-read"><g class="flow-note"><path d="M-15-12h30a5 5 0 0 1 5 5V5a5 5 0 0 1-5 5H-8l-7 6v-6a5 5 0 0 1-5-5V-7a5 5 0 0 1 5-5Z"/><path class="flow-ink" pathLength="1" d="M-11-4h22M-11 2H3"/></g></g></g>
+          <g transform="translate(0 96)"><g class="flow-fx flow-pass"><g class="flow-lock"><rect x="-13" y="-13" width="26" height="26" rx="13"/><path d="M-5-1h10v7H-5zM-3-1v-2.500a3 3 0 0 1 6 0V-1"/></g></g><g class="flow-fx flow-back"><g class="flow-lock"><rect x="-13" y="-13" width="26" height="26" rx="13"/><path d="M-5-1h10v7H-5zM-3-1v-2.500a3 3 0 0 1 6 0V-1"/></g></g></g>
+          <g transform="translate(207 68)"><g class="flow-fx flow-clear"><circle r="14"/><path d="m-6 0 4 4.500 8-9"/></g></g>
+        </svg>
+      </figure>
+      <details class="more"><summary class="button quiet"><span class="more-closed">Mehr</span><span class="more-open">Weniger</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="more-content">
+      <section><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15c-1.500-1.200-2.500-3-2.500-5a6 6 0 0 1 12 0c0 2-1 3.800-2.500 5Z"/></svg>Gut zu wissen</h3>
+        <ul class="info-summary">
+          <li>Der Einladungslink erlaubt <strong>genau einen Beitritt</strong>.</li>
+          <li>Vereinbart die gemeinsame Zahl <strong>außerhalb des Chats</strong>, zum Beispiel am Telefon.</li>
+          <li><strong>Lasst eure Chat-Tabs geöffnet</strong>. Beim Schließen oder Neuladen versucht der Browser, den Chat für beide zu beenden.</li>
+        </ul>
+      </section>
+      </div>
+      </details>
+      </div>
+      <div class="tab-panel tab-tech">
+      <section><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></svg>Verschlüsselung</h3>
+        <ul class="info-summary">
+          <li>Eure Browser verschlüsseln jede Nachricht <strong>vor dem Senden mit AES-256-GCM</strong>. <strong>Der Server sieht den Text nie</strong>.</li>
+          <li>Im Chat vereinbaren die Browser die Schlüssel automatisch mit <strong>X-Wing (X25519 und ML-KEM-768)</strong>. Der Einladungslink enthält nur den Zugang zum Raum und eine Prüfsumme für den öffentlichen Schlüssel.</li>
+          <li>Bei 1-Time steckt der <strong>Schlüssel im 1-Time-Link</strong>. Der Browser schickt ihn <strong>nicht an den Server</strong>.</li>
+          <li>Veränderungen am verschlüsselten Inhalt werden erkannt.</li>
+        </ul>
+      </section>
+      <section><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.500h.01M8 16.500h.01M12 7.500h4M12 16.500h4"/></svg>Speicherung</h3>
+        <ul class="info-summary">
+          <li>Verschlüsselte Inhalte liegen <strong>nur im Arbeitsspeicher</strong> des Servers. Es gibt <strong>keine Konten und keine Datenbank</strong>.</li>
+          <li>Ein Chat verschwindet beim Beenden, <strong>spätestens nach 1 Stunde</strong>. Eine 1-Time-Message verschwindet beim Öffnen, <strong>spätestens zum gewählten Ablauf</strong>.</li>
+          <li>Startet der Server neu, <strong>enden alle Chats und 1-Time-Links werden ungültig</strong>.</li>
+        </ul>
+      </section>
+      <section><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.500 6v5.500c0 4.600 3 7.900 7.500 9.500 4.500-1.600 7.500-4.900 7.500-9.500V6ZM12 8v4.500M12 16h.01"/></svg>Grenzen des Schutzes</h3>
+        <ul class="info-summary">
+          <li>Dein Gegenüber kann Inhalte <strong>kopieren, abfotografieren oder als Screenshot</strong> behalten.</li>
+          <li>Server und Transportanbieter können Verbindungsdaten wie <strong>IP-Adressen und Zeitpunkte</strong> sehen.</li>
+          <li>Die Verschlüsselung setzt vertrauenswürdige Geräte und unveränderten Programmcode voraus. <strong>Eine unabhängige Sicherheitsprüfung steht aus</strong>.</li>
+        </ul>
+      </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="leave" class="room-info delete-dialog" aria-labelledby="leave-title" aria-describedby="leave-description">
+    <div class="modal-header"><h2 id="leave-title">Ohne 1-Time-Link schließen?</h2></div>
+    <div class="modal-content">
+      <p id="leave-description">Du hast ihn noch nicht kopiert. Nach dem Schließen ist er nicht mehr abrufbar.</p>
+      <div class="delete-actions">
+        <button class="button quiet" type="button" data-close>Zurück</button>
+        <a class="button danger" href="/">Schließen</a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

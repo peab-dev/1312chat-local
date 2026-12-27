@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.pem
+*.key
+.runtime/
+test-results/
+.DS_Store
+.claude/
+.1312chat-export

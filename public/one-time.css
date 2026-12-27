@@ -1,0 +1,37 @@
+.one-time { width: 100%; max-width: 580px; margin-inline: auto; padding-top: clamp(4px, 4vh, 40px); }
+.one-time h1 { margin-bottom: 44px; font-size: clamp(25px, 4.6vw, 34px); text-align: center; }
+/* The corner buttons sit on whichever box is showing. */
+.frame { position: relative; min-height: 44px; }
+.one-time #status { margin-bottom: 36px; }
+.one-time #status.toast { margin: 0; }
+.one-time .ended { margin: 0 auto 24px; padding-top: 48px; }
+.one-time-card { display: grid; gap: 16px; padding: clamp(18px, 4vw, 32px); border: 1px solid var(--line); border-radius: 24px; background: var(--white); }
+.one-time-card { padding-top: 40px; }
+.one-time-card p { color: var(--muted); line-height: 1.5; }
+.one-time label { display: block; font-size: 14px; font-weight: 650; }
+.one-time textarea { min-height: 168px; max-height: 50dvh; margin-top: -8px; padding: 13px 16px; border-radius: 18px; resize: none; field-sizing: content; }
+.one-time select { margin-top: 8px; }
+.one-time-actions { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.one-time-actions .button, #open { min-height: 48px; padding-inline: 20px; }
+.one-time-field { display: grid; gap: 6px; }
+.one-time-field + .one-time-field { margin-top: 8px; }
+.one-time-field h3 { margin: 0; font-size: 17px; letter-spacing: -.015em; }
+.one-time-field p { font-size: 14px; }
+.one-time-field .copy-button { justify-self: stretch; margin-top: 12px; }
+.one-time-field input { width: 100%; margin-top: 6px; }
+.destroy-field { padding-top: 18px; border-top: 1px solid var(--line); }
+.one-time .destroy-field p { font-size: 13px; }
+.destroy-copy { justify-self: start; min-height: 44px; margin-bottom: -10px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.destroy-copy:hover { color: var(--error); }
+.one-time-back { width: fit-content; padding-block: 12px; color: var(--blue); font-size: 15px; font-weight: 600; text-underline-offset: 3px; }
+.one-time > .one-time-back { align-self: center; margin-top: 12px; }
+.one-time #message-text { color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+#open { justify-self: start; }
+#retry { align-self: center; }
+
+#revealed-title { text-align: center; }
+
+@media (max-width: 620px) {
+  .one-time-actions { display: grid; justify-content: stretch; }
+  .one-time select, .one-time-actions .button, #open { width: 100%; }
+}

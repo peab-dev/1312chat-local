@@ -183,7 +183,9 @@ select.edge {
 .choice-title { font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.025em; }
 .choice-hint { color: var(--muted); font-size: 15px; line-height: 1.45; }
 .start-security { margin-top: 28px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.start-info { margin-top: 16px; }
+.start-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+.repo-link { text-decoration: none; }
+.modal-content .repo-link { width: fit-content; }
 :is(.is-invited, .is-invalid) #start-one-time { display: none; }
 :is(.is-invited, .is-invalid) .choices { grid-template-columns: minmax(0, 340px); justify-content: center; }
 .ended { max-width: 360px; margin: auto auto 0; text-align: center; }
@@ -196,7 +198,7 @@ select.edge {
 .has-ended .choice { min-height: 150px; padding-block: 20px; }
 .has-ended .choice-title { font-size: 18px; }
 .has-ended :is(.welcome > h1, .welcome > p) { display: none; }
-.has-ended .start-info { margin-top: 24px; }
+.has-ended .start-links { margin-top: 24px; }
 
 /* Conversation: logo and clock share one line, the history fills the screen. */
 body:has(#conversation:not([hidden])) .header { justify-content: flex-start; }

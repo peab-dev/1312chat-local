@@ -86,7 +86,10 @@
   <dialog id="info" class="room-info" aria-labelledby="info-title">
     <div class="modal-header"><h2 id="info-title">So funktioniert’s</h2><button data-close class="corner-button corner-close modal-close" type="button" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button></div>
     <div class="modal-content">
-      <video class="info-video" controls playsinline preload="metadata" aria-label="Erklärvideo mit Ton"></video>
+      <div class="film">
+        <video playsinline preload="metadata" aria-label="Erklärvideo mit Ton"></video>
+        <button class="film-play" type="button" aria-label="Video ansehen: Wie es funktioniert"></button>
+      </div>
       <details class="more"><summary class="button quiet"><span class="more-closed">Ausführlich mit Text und Animation</span><span class="more-open">Weniger</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="tabs" role="radiogroup" aria-label="Thema">
         <label><input type="radio" name="info-tab" value="chat">Chat</label>

@@ -41,9 +41,10 @@ const assets = new Map([
   ['/vendor/hpke.js.LEGAL.txt', ['vendor/hpke.js.LEGAL.txt', 'text/plain; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/logo.png', ['logo.png', 'image/png']],
-  ...['erklaervideo', 'erklaervideo-en'].flatMap(name => [
-    [`/${name}.jpg`, [`../docs/bilder/${name}.jpg`, 'image/jpeg']],
-    [`/${name}.mp4`, [`../docs/bilder/${name}.mp4`, 'video/mp4']],
+  ['/film.js', ['film.js', 'text/javascript; charset=utf-8']],
+  ...['', '-en'].flatMap(suffix => [
+    [`/vorschau${suffix}.jpg`, [`vorschau${suffix}.jpg`, 'image/jpeg']],
+    [`/erklaervideo${suffix}.mp4`, [`../docs/bilder/erklaervideo${suffix}.mp4`, 'video/mp4']],
   ]),
 ].map(([route, [file, type]]) => [route, { type, path: new URL(`./public/${file}`, import.meta.url) }]));
 
@@ -237,8 +238,8 @@ export function createApp({ origin, tls, now = Date.now, roomTTL = 3_600_000, on
       const path = req.url;
       if (req.method === 'GET' && assets.has(path)) {
         const asset = assets.get(path);
-        if (path.startsWith('/erklaervideo')) {
-          // The public videos are the only files a cache may keep.
+        if (/^\/(erklaervideo|vorschau)/.test(path)) {
+          // The public videos and their start images are the only files a cache may keep.
           res.setHeader('Cache-Control', 'public, max-age=3600');
           res.removeHeader('Pragma');
           if (asset.type === 'video/mp4') { await sendVideo(req, res, asset); return; }

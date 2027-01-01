@@ -15,7 +15,7 @@ try {
   for (const page of [owner, guest]) page.on('pageerror', error => errors.push(error.message));
   const create = async () => {
     await owner.goto(origin);
-    await owner.getByRole('button', { name: 'Chat', exact: true }).click();
+    await owner.locator('#film-chat').click();
     await owner.waitForFunction(() => document.getElementById('invitation').value.includes('#invite='));
     return owner.locator('#invitation').inputValue();
   };

@@ -78,6 +78,18 @@
         </div>
       </section>
 
+      <section id="intro-film" class="intro-film edge" aria-label="Wie es funktioniert" hidden>
+        <button id="close-film" class="corner-button corner-close" type="button" aria-label="Video schließen" title="Video schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button>
+        <div class="film">
+          <video playsinline preload="metadata" aria-label="Erklärvideo mit Ton"></video>
+          <button class="film-play" type="button" aria-label="Video ansehen: Wie es funktioniert"></button>
+        </div>
+        <div class="film-starts">
+          <button id="film-chat" class="film-start" type="button"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h26M9 6l-6 6 6 6M23 6l6 6-6 6"/></svg><span><strong>Chat</strong><span class="choice-hint">1:1-Gespräch, 1 Stunde</span></span></button>
+          <a class="film-start" href="/1time"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s5-8 14-8 14 8 14 8-5 8-14 8S2 12 2 12Z"/><circle cx="16" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg><span><strong>1-Time</strong><span class="choice-hint">Nachricht, 1× lesbar</span></span></a>
+        </div>
+      </section>
+
       <section id="conversation" class="conversation" hidden>
         <div class="conversation-heading">
           <h1>Euer Gespräch</h1>
@@ -183,7 +195,10 @@
   <dialog id="room-info" class="room-info" aria-labelledby="info-title">
     <div class="modal-header"><h2 id="info-title">So funktioniert’s</h2><button id="close-info" class="corner-button corner-close modal-close" type="button" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button></div>
     <div class="modal-content">
-      <video class="info-video" controls playsinline preload="metadata" aria-label="Erklärvideo mit Ton"></video>
+      <div class="film">
+        <video playsinline preload="metadata" aria-label="Erklärvideo mit Ton"></video>
+        <button class="film-play" type="button" aria-label="Video ansehen: Wie es funktioniert"></button>
+      </div>
       <details class="more"><summary class="button quiet"><span class="more-closed">Ausführlich mit Text und Animation</span><span class="more-open">Weniger</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="tabs" role="radiogroup" aria-label="Thema">
         <label><input type="radio" name="info-tab" value="chat" checked>Chat</label>

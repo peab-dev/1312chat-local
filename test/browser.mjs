@@ -25,6 +25,27 @@ try {
   assert.equal(await a.locator('#room-clock').isVisible(), false);
   mkdirSync(new URL('../.runtime/', import.meta.url), { recursive: true });
   await a.screenshot({ path: new URL('../.runtime/start-desktop.png', import.meta.url).pathname, fullPage: true });
+  // The video lies over the start page: inside the screen, closable by button and Escape, with both ways to start.
+  const intro = a.locator('#intro-film');
+  assert.equal(await intro.isVisible(), true);
+  assert.equal(await a.locator('#welcome').evaluate(el => el.inert), true);
+  assert.equal(await intro.locator('a[href="/1time"]').isVisible(), true);
+  for (const [width, height] of [[320, 568], [844, 390], [390, 844], [768, 1024], [1024, 640], [1360, 950], [1920, 1080]]) {
+    await a.setViewportSize({ width, height });
+    const box = await intro.evaluate(el => { const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top, bottom, width: innerWidth, height: innerHeight, page: document.documentElement.scrollWidth }; });
+    assert.ok(box.left >= 0 && box.right <= box.width && box.top >= 0 && box.bottom <= box.height && box.page <= box.width, JSON.stringify(box));
+    assert.ok(await intro.locator('.film-start').evaluateAll(all => all.every(el => el.scrollWidth <= el.clientWidth)));
+  }
+  await a.setViewportSize({ width: 1360, height: 950 });
+  await intro.locator('.film-play').click();
+  await a.waitForFunction(() => document.querySelector('#intro-film video').currentTime > .2);
+  assert.equal(await intro.locator('video').evaluate(el => el.controls), true);
+  await a.keyboard.press('Escape');
+  assert.equal(await intro.isVisible(), false);
+  assert.equal(await intro.locator('video').evaluate(el => el.paused), true);
+  await a.reload();
+  await a.locator('#close-film').click();
+  assert.equal(await a.locator('#start').evaluate(el => el === document.activeElement), true);
   await a.getByRole('button', { name: 'Infos', exact: true }).click();
   assert.equal(await a.locator('#room-info').isVisible(), true);
   assert.equal(await a.locator('#room-details').isVisible(), false);

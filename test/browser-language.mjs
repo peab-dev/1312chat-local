@@ -12,7 +12,7 @@ const shots = new URL('../.runtime/', import.meta.url);
 mkdirSync(shots, { recursive: true });
 const errors = [];
 const open = async (locale, viewport = { width: 1280, height: 900 }) => {
-  const context = await browser.newContext({ locale, viewport, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ locale, timezoneId: locale === 'de-AT' ? 'Europe/Vienna' : 'America/New_York', viewport, reducedMotion: 'reduce' });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
   return page;
@@ -44,9 +44,19 @@ const assertHeader = async (page, name) => {
   assert.equal(problem, '', name);
 };
 try {
-  // The browser language decides until someone chooses; nothing is stored before that.
+  // The region decides until someone chooses; nothing is stored before that.
   const a = await open('en-US', { width: 390, height: 844 });
   await a.goto(origin);
+  await a.getByRole('button', { name: 'Watch the video: How it works' }).waitFor();
+  const introSource = () => a.locator('#intro-film video').evaluate(el => [new URL(el.src).pathname, new URL(el.poster).pathname]);
+  assert.deepEqual(await introSource(), ['/erklaervideo-en.mp4', '/vorschau-en.jpg']);
+  await shot(a, 'film-en');
+  await pick(a, 'de');
+  await a.getByRole('button', { name: 'Video ansehen: Wie es funktioniert' }).waitFor();
+  assert.deepEqual(await introSource(), ['/erklaervideo.mp4', '/vorschau.jpg']);
+  await a.evaluate(() => localStorage.clear());
+  await a.reload();
+  await a.locator('#close-film').click();
   await a.getByRole('heading', { name: 'How do you want to write?' }).waitFor();
   assert.equal(await a.title(), '1312chat · A conversation for two');
   assert.equal(await a.evaluate(() => document.documentElement.lang), 'en');
@@ -57,6 +67,7 @@ try {
   await a.getByRole('heading', { name: 'Wie willst du schreiben?' }).waitFor();
   assert.deepEqual(await a.evaluate(() => Object.entries(localStorage)), [['sprache', 'de']]);
   await a.reload();
+  await a.locator('#close-film').click();
   await a.getByRole('heading', { name: 'Wie willst du schreiben?' }).waitFor();
   await pick(a, 'en');
   await a.getByRole('button', { name: 'Info', exact: true }).click();
@@ -186,19 +197,24 @@ try {
   assert.deepEqual(errors, []);
 
   // The intro shows one tagline, in the right language.
-  for (const [locale, tagline] of [['en-GB', 'Safe to say: as safe as a face-to-face talk.'], ['de-DE', 'Safe so sicher wie ein 4-Augen-Gespräch.'], ['fr-FR', 'Safe to say: as safe as a face-to-face talk.']]) {
-    const context = await browser.newContext({ locale, viewport: { width: 320, height: 700 } });
+  // German is the standard; a region elsewhere gets English, unless the browser itself is set to German.
+  const [inEnglish, inGerman] = ['Safe to say: as safe as a face-to-face talk.', 'Safe so sicher wie ein 4-Augen-Gespräch.'];
+  for (const [locale, timezoneId, tagline, name] of [
+    ['en-GB', 'Europe/London', inEnglish, 'en'], ['de-DE', 'Europe/Berlin', inGerman, 'de'], ['en-US', 'Europe/Vienna', inGerman],
+    ['de-AT', 'America/New_York', inGerman], ['fr-FR', 'Europe/Paris', inEnglish], ['en-US', 'UTC', inGerman],
+  ]) {
+    const context = await browser.newContext({ locale, timezoneId, viewport: { width: 320, height: 700 } });
     const page = await context.newPage();
     await page.goto(origin);
     assert.deepEqual(await page.locator('.splash-tagline p').evaluateAll(all => all.filter(el => getComputedStyle(el).display !== 'none').map(el => el.getAttribute('aria-label'))), [tagline]);
     assert.ok(await page.locator('.splash-tagline').evaluate(el => [...el.querySelectorAll('span')].every(span => span.getBoundingClientRect().right <= innerWidth)));
-    if (locale !== 'fr-FR') {
+    if (name) {
       await page.waitForTimeout(3_900);
-      await shot(page, `intro-${locale.slice(0, 2)}`);
+      await shot(page, `intro-${name}`);
     }
     await context.close();
   }
-  console.log('Sprachwahl geprüft: Browsersprache, gespeicherte Auswahl, Wechsel im laufenden Chat, unveränderte Nachrichten, 1-Time, Servermeldungen, Intro und Kopfzeile von 320 bis 1280 Pixel.');
+  console.log('Sprachwahl geprüft: Region, gespeicherte Auswahl, Wechsel im laufenden Chat, unveränderte Nachrichten, 1-Time, Servermeldungen, Intro und Kopfzeile von 320 bis 1280 Pixel.');
 } finally {
   await browser.close();
   await new Promise(resolve => { app.close(resolve); app.closeAllConnections(); });

@@ -1,5 +1,6 @@
 import { decode64, decryptMessage, encode64, encryptMessage, importKey } from './crypto.js';
-import { dateLocale, setText, showVideo } from './i18n.js';
+import { dateLocale, setText } from './i18n.js';
+import { createFilm } from './film.js';
 
 const $ = id => document.getElementById(id);
 const status = $('status');
@@ -211,12 +212,12 @@ function openDialog(dialog) {
   // Native dialogs focus their first control; leave selection to the user.
   document.activeElement.blur();
 }
-const video = $('info').querySelector('video');
+const film = createFilm($('info'));
 $('show-info').addEventListener('click', () => {
-  showVideo(video);
+  film.show();
   openDialog($('info'));
 });
-$('info').addEventListener('close', () => video.pause());
+$('info').addEventListener('close', () => film.pause());
 $('close-page').addEventListener('click', event => {
   if (!revealed.hidden) {
     event.preventDefault();

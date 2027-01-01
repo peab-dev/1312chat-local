@@ -141,7 +141,7 @@ select.edge {
 }
 @media (forced-colors: active) {
   .edge { border-color: ButtonText; }
-  .edge:is(input, textarea, select):focus, .edge:has(textarea:focus), :is(.button, .bar-button, .corner-button, .choice):focus-visible { border-color: Highlight; }
+  .edge:is(input, textarea, select):focus, .edge:has(textarea:focus), :is(.button, .bar-button, .film-start, .corner-button, .choice):focus-visible { border-color: Highlight; }
 }
 
 /* Messages from the app. Confirmations float; errors stay in the page flow. */
@@ -207,6 +207,38 @@ select.edge {
 .has-ended .choice-title { font-size: 18px; }
 .has-ended :is(.welcome > h1, .welcome > p) { display: none; }
 .has-ended .start-links { margin-top: 24px; }
+
+/* The film lies over the start page, as wide as its height allows. */
+.has-film main { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-items: center; }
+.has-film main > :is(.welcome, .intro-film) { grid-area: 1 / 1; }
+.has-film .welcome { opacity: .16; filter: blur(5px); }
+.intro-film {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: clamp(280px, (100dvh - 260px) * 16 / 9, min(920px, 100vw - 2 * var(--gutter)));
+  margin-block: 28px 20px;
+  padding: 14px;
+  border-radius: 28px;
+}
+.film-starts { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.film-start { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 76px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); color: var(--ink); text-align: left; text-decoration: none; transition: background-color var(--fast) ease-out, border-color var(--fast) ease-out, transform var(--fast) ease-out; }
+.film-start:active { transform: scale(.985); }
+.film-start svg { flex: none; width: 40px; height: 30px; color: var(--blue); }
+.film-start strong, .film-start .choice-hint { display: block; }
+.film-start strong { font-size: 17px; letter-spacing: -.02em; line-height: 1.3; }
+.film-start .choice-hint { font-size: 14px; }
+@media (hover: hover) { .film-start:hover { background: var(--light); border-color: #c8d9fa; } }
+@media (max-width: 620px) {
+  .intro-film { padding: 9px; border-radius: 24px; }
+  .film-starts { gap: 9px; margin-top: 9px; }
+}
+@container (max-width: 560px) {
+  .film-start { gap: 10px; min-height: 60px; padding: 8px 10px; }
+  .film-start svg { width: 30px; height: 23px; }
+  .film-start strong { font-size: 15px; white-space: nowrap; }
+  .film-start .choice-hint { display: none; }
+}
 
 /* Conversation: logo and clock share one line, the history fills the screen. */
 body:has(#conversation:not([hidden])) .header { justify-content: flex-start; }
@@ -541,7 +573,12 @@ body.info-open, body:has(:is(.delete-dialog, .end-dialog)[open]) { overflow: hid
 .flow-steps li::after { content: "✓"; content: "✓" / ""; background: var(--done); color: var(--white); opacity: 0; }
 
 /* The video comes first; text and animations wait behind one button. */
-.info-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #121d30; }
+/* The start image is one large button; the player's own controls appear with the film. */
+.film { position: relative; }
+.film video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #121d30; }
+.film-play { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 16px; background: transparent; transition: background-color var(--base) ease-out, box-shadow var(--fast) ease-out; }
+@media (hover: hover) { .film-play:hover { background: rgb(255 255 255 / .07); } }
+.film-play:focus-visible { box-shadow: inset 0 0 0 4px #8fb2ff; }
 .more .tabs { margin: 24px 0; }
 .more { margin-top: 20px; }
 .more summary { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-height: 44px; margin-inline: auto; list-style: none; cursor: pointer; }
@@ -565,7 +602,7 @@ body.info-open, body:has(:is(.delete-dialog, .end-dialog)[open]) { overflow: hid
 .end-actions .button, .delete-actions .button { display: grid; place-items: center; min-height: 48px; text-decoration: none; }
 
 /* Keyboard focus */
-:is(.quiet, .bar-button, .corner-button, .message-action, .number-choice, .emoji-categories button, .emoji-grid button):focus-visible { background-color: #d5e2fd; color: var(--blue-deep); }
+:is(.quiet, .bar-button, .film-start, .corner-button, .message-action, .number-choice, .emoji-categories button, .emoji-grid button):focus-visible { background-color: #d5e2fd; color: var(--blue-deep); }
 .primary:focus-visible { background: #153577; }
 .danger:focus-visible { background: #6b1721; }
 .keep-chat:focus-visible { background: #0b4527; }
@@ -694,6 +731,8 @@ body:has(#compose-panel:not([hidden])) .shell { height: 100dvh; min-height: 330p
   /* After the intro, the two choices arrive one after the other. */
   .splash-screen ~ .shell .choice { animation: edge-circle 7s linear infinite, choice-enter .6s var(--out) calc(var(--splash-end) + .3s) backwards; }
   .splash-screen ~ .shell .choice + .choice { animation-delay: 0s, calc(var(--splash-end) + .42s); }
+  .splash-screen ~ .shell .intro-film { animation: edge-circle 7s linear infinite, choice-enter .6s var(--out) calc(var(--splash-end) + .3s) backwards; }
+  .welcome { transition: opacity var(--slow) ease-out, filter var(--slow) ease-out; }
   .has-ended .shell .choice.choice { animation: edge-circle 7s linear infinite; }
   .number-wait-state { transition-duration: var(--base); }
   .notice.toast {

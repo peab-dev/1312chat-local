@@ -347,7 +347,7 @@ test('explainer videos are served in parts from fixed paths; only they may be ca
     assert.equal((await part.arrayBuffer()).byteLength, end - start + 1);
   }
   assert.equal((await get('/erklaervideo.mp4', `bytes=${size}-`)).status, 416);
-  assert.equal((await get('/erklaervideo.jpg')).headers.get('content-type'), 'image/jpeg');
+  assert.equal((await get('/vorschau.jpg')).headers.get('content-type'), 'image/jpeg');
   assert.equal((await get('/erklaervideo.png')).status, 404);
 });
 test('production pages load no third-party scripts', async (t) => {

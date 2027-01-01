@@ -4,6 +4,8 @@ import { en } from './en.js';
 const storageKey = 'sprache';
 const languages = ['de', 'en'];
 const attributes = ['aria-label', 'title', 'placeholder'];
+// Time zones of the German-speaking region; the device reports them, nobody is asked.
+const germanZones = /^Europe\/(Vienna|Berlin|Busingen|Zurich|Vaduz|Luxembourg)$/;
 // What each translated node says in German, so that it can change language at any time.
 const sources = new WeakMap();
 let language = preferred();
@@ -12,8 +14,11 @@ function preferred() {
   try {
     const saved = localStorage.getItem(storageKey);
     if (languages.includes(saved)) return saved;
-  } catch { /* Without storage, the browser language decides. */ }
-  return navigator.languages.map(tag => tag.slice(0, 2).toLowerCase()).find(tag => languages.includes(tag)) || 'en';
+  } catch { /* Without storage, the region decides. */ }
+  // German is the standard. English only for a known region elsewhere, unless the browser prefers German.
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const elsewhere = /^[A-Z]\w+\/\w/.test(zone) && !zone.startsWith('Etc/') && !germanZones.test(zone);
+  return elsewhere && !/^de\b/i.test(navigator.language) ? 'en' : 'de';
 }
 function translate(source, values = {}) {
   if (typeof source === 'function') return source();
@@ -36,6 +41,7 @@ function walk(root, visit) {
   for (let node = walker.currentNode; node; node = walker.nextNode()) visit(node);
 }
 
+export const currentLanguage = () => language;
 export const dateLocale = () => language === 'en' ? 'en-GB' : 'de-AT';
 export const formatNumber = number => number.toLocaleString(language);
 
@@ -57,13 +63,6 @@ export function setLabel(element, attribute, source, values) {
 export function removeLabel(element, attribute) {
   sources.get(element)?.delete(attribute);
   element.removeAttribute(attribute);
-}
-/** The explainer video in the current language. Nothing loads before someone opens the info. */
-export function showVideo(video) {
-  const file = language === 'en' ? '/erklaervideo-en' : '/erklaervideo';
-  if (video.getAttribute('src') === `${file}.mp4`) return;
-  video.poster = `${file}.jpg`;
-  video.src = `${file}.mp4`;
 }
 /** Registers the German text already present in the markup and translates it. */
 export function localize(root) {
@@ -97,6 +96,7 @@ for (const button of buttons) button.addEventListener('click', () => {
   try { localStorage.setItem(storageKey, language); } catch { /* The choice then lasts until the page closes. */ }
   showLanguage();
   walk(document, render);
+  document.dispatchEvent(new Event('languagechanged'));
 });
 showLanguage();
 localize(document);

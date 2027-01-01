@@ -1,6 +1,7 @@
 import { encryptMessage, decryptMessage } from './crypto.js';
 import { numberCommit, validateGate } from './gate.js';
-import { dateLocale, formatNumber, localize, removeLabel, setLabel, setPlainText, setText, showVideo } from './i18n.js';
+import { dateLocale, formatNumber, localize, removeLabel, setLabel, setPlainText, setText } from './i18n.js';
+import { createFilm } from './film.js';
 import { PROTOCOL, HandshakeError, createOffer, acceptOffer, completeOffer, makeProof, checkProof, invitationFragment, parseInvitation } from './handshake.js';
 
 const $ = (id) => document.getElementById(id);
@@ -8,6 +9,8 @@ const endCountdownSeconds = 6;
 const endCountdownGraceMs = 500;
 const motionEasing = 'cubic-bezier(.22,1,.36,1)';
 const maskedMessage = '********';
+const introFilm = createFilm($('intro-film'));
+const infoFilm = createFilm($('room-info'));
 const emojis = {
   faces: [
     ['😀', 'Grinsen'], ['😊', 'Lächeln'], ['😂', 'Lachtränen'], ['🤣', 'Vor Lachen rollen'], ['🥹', 'Gerührt'], ['😅', 'Erleichtert'],
@@ -573,6 +576,21 @@ if (!globalThis.crypto?.subtle || !globalThis.isSecureContext) {
   notice('Verschlüsselung ist hier nicht verfügbar. Öffne die Anwendung über HTTPS oder lokal über http://127.0.0.1:1312.', true);
 }
 
+// The video lies over the start page until someone closes it or starts writing.
+function toggleIntroFilm(open) {
+  if (open) introFilm.show(); else introFilm.pause();
+  $('intro-film').hidden = !open;
+  $('welcome').inert = open;
+  document.body.classList.toggle('has-film', open);
+}
+if (!invitation && !terminal && !document.body.classList.contains('is-invalid')) toggleIntroFilm(true);
+$('close-film').addEventListener('click', () => { toggleIntroFilm(false); $('start').focus({ preventScroll: true }); });
+$('film-chat').addEventListener('click', () => { toggleIntroFilm(false); $('start').click(); });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('intro-film').hidden) $('close-film').click();
+});
+document.addEventListener('languagechanged', () => { if (!$('intro-film').hidden) introFilm.show(); });
+
 $('start').addEventListener('click', async () => {
   if (starting || terminal) return;
   const label = invitation ? 'Gespräch beitreten' : 'Chat';
@@ -767,7 +785,7 @@ function openInfo() {
   if ($('room-info').open) return;
   $('general-comparison').hidden = !!session?.ready;
   if (session) $('room-info').querySelector('[value="chat"]').checked = true;
-  showVideo($('room-info').querySelector('video'));
+  infoFilm.show();
   openDialog($('room-info'));
   $('room-info').querySelector('.modal-content').scrollTop = 0;
   document.body.classList.add('info-open');
@@ -785,7 +803,7 @@ $('delete-dialog').addEventListener('close', () => {
 });
 $('close-info').addEventListener('click', closeInfo);
 $('room-info').addEventListener('close', () => {
-  $('room-info').querySelector('video').pause();
+  infoFilm.pause();
   document.body.classList.remove('info-open');
 });
 $('room-info').addEventListener('click', (event) => {

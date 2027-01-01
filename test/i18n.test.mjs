@@ -20,7 +20,7 @@ test('Jeder Text der Seiten hat eine englische Fassung', () => {
 });
 
 test('Jede Meldung der Skripte und des Servers hat eine englische Fassung', () => {
-  const scripts = ['app', 'one-time', 'handshake', 'gate'].map(name => read(`public/${name}.js`));
+  const scripts = ['app', 'film', 'one-time', 'handshake', 'gate'].map(name => read(`public/${name}.js`));
   // Server texts outside HttpError go to the terminal, not to the browser.
   const answers = [...read('server.mjs').matchAll(/new HttpError\(\d+, '([^']*)'\)|error: '([^']*)'/g)].map(match => match[1] || match[2]);
   const emojis = [...scripts[0].matchAll(/\['[^']+', '([^']+)'\]/g)].map(match => match[1]);

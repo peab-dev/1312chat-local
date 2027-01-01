@@ -6,13 +6,13 @@
 
 <h3 align="center">🇩🇪 So funktioniert 1312chat</h3>
 
-https://github.com/user-attachments/assets/ab342c96-0d04-4448-b917-c6c9e54db690
+https://github.com/user-attachments/assets/9fb4282f-7288-44f0-bd4f-50a40eb2974d
 
 <p align="center"><a href="#so-gehts">Kurz erklärt</a> · <a href="docs/bilder/erklaervideo.mp4">Videodatei</a></p>
 
 <h3 align="center">🇬🇧 How 1312chat works</h3>
 
-https://github.com/user-attachments/assets/aaaf5e72-256d-43be-b6d5-88fd4c4548eb
+https://github.com/user-attachments/assets/5c54293a-9ac1-4b8c-bc91-c6260c6f1c78
 
 <p align="center"><a href="#english">In short</a> · <a href="docs/bilder/erklaervideo-en.mp4">Video file</a></p>
 

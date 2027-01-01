@@ -163,8 +163,8 @@ try {
   await a.locator('#start-one-time').click();
   await a.getByRole('heading', { name: '1-Time message', exact: true }).waitFor();
   await a.locator('#text').fill('Nachricht öffnen');
-  await a.getByRole('button', { name: 'Encrypt and create links' }).click();
-  await a.getByText('Your links', { exact: true }).waitFor();
+  await a.getByRole('button', { name: 'Send message' }).click();
+  await a.getByText('Your 1-Time link is ready', { exact: true }).waitFor();
   const link = await a.locator('#message-link').inputValue();
   const english = await a.locator('#expiry').textContent();
   assert.deepEqual(await german(a), []);

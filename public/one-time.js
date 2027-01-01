@@ -1,5 +1,5 @@
 import { decode64, decryptMessage, encode64, encryptMessage, importKey } from './crypto.js';
-import { dateLocale, setText } from './i18n.js';
+import { dateLocale, formatNumber, setText } from './i18n.js';
 import { createFilm } from './film.js';
 
 const $ = id => document.getElementById(id);
@@ -13,7 +13,7 @@ const startOver = $('start-over');
 const cryptoContext = '1time';
 const recipient = 'reader';
 const copyTexts = {
-  'message-link': { again: '1-Time-Link erneut kopieren', copied: '1-Time-Link kopiert.' },
+  'message-link': { again: 'Erneut kopieren', copied: '1-Time-Link kopiert.' },
   'destroy-link': { again: 'Zerstörungslink erneut kopieren', copied: 'Zerstörungslink kopiert.' },
 };
 let leaving = false;
@@ -58,10 +58,21 @@ function link(fragment) {
   return url.href;
 }
 
+const showCount = () => setText($('text-count'), () => `${formatNumber($('text').value.length)} / ${formatNumber($('text').maxLength)}`);
+$('text').addEventListener('input', showCount);
+showCount();
+
+function markCopied(input) {
+  if (input.id !== 'message-link') return;
+  linkCopied = true;
+  $('step-copy').classList.add('is-done');
+  $('step-copy').querySelector('.step-done').hidden = false;
+}
+
 create.addEventListener('submit', async event => {
   event.preventDefault();
   const text = $('text');
-  const button = create.querySelector('button');
+  const button = create.querySelector('[type="submit"]');
   if (!text.value.trim()) {
     showStatus('Bitte gib eine Nachricht ein.', { error: true });
     text.focus();
@@ -85,7 +96,8 @@ create.addEventListener('submit', async event => {
     create.reset();
     create.hidden = true;
     $('links').hidden = $('create-another').hidden = false;
-    $('links-title').focus();
+    $('links-title').focus({ preventScroll: true });
+    scrollTo(0, 0);
   } catch (error) {
     showStatus(error.message, { error: true });
   } finally {
@@ -101,7 +113,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     try {
       await navigator.clipboard.writeText(input.value);
       input.hidden = true;
-      if (input.id === 'message-link') linkCopied = true;
+      markCopied(input);
       setText(button.querySelector('span'), again);
       showStatus(copied, { toast: true });
       if (copyReporting) {
@@ -113,21 +125,30 @@ for (const button of document.querySelectorAll('[data-copy]')) {
       input.hidden = false;
       input.focus();
       input.select();
-      input.addEventListener('copy', () => { if (input.id === 'message-link') linkCopied = true; }, { once: true });
+      input.addEventListener('copy', () => markCopied(input), { once: true });
       showStatus('Der Link ist markiert. Du kannst ihn manuell kopieren.');
     }
   });
 }
 
-function showFinal(message, { error = false, clean = false } = {}) {
-  read.hidden = true;
+/** Looking up a link, or the reason why that failed. */
+function showCheck(message, { failed = false } = {}) {
+  $('check').hidden = false;
+  $('check').classList.toggle('is-failed', failed);
+  setText($('check-message'), message);
+  retry.hidden = !failed;
+}
+
+/** The last screen: a green shield when something was removed safely, otherwise a closed eye. */
+function showFinal(message, { clean = false } = {}) {
+  read.hidden = $('check').hidden = true;
+  read.classList.remove('is-opening');
   startOver.hidden = false;
-  $('done').hidden = !clean;
-  if (clean) {
-    showStatus('');
-    setText($('done-message'), message);
-    $('done-message').focus();
-  } else showStatus(message, { error });
+  showStatus('');
+  $('done').hidden = false;
+  $('done').classList.toggle('is-spent', !clean);
+  setText($('done-message'), message);
+  $('done-message').focus();
 }
 
 function showState(state, destroying = false) {
@@ -141,28 +162,25 @@ function showState(state, destroying = false) {
 function useLink(id, token, keyText) {
   const destroying = !keyText;
   const check = async () => {
-    retry.hidden = true;
-    showStatus(destroying ? 'Nachricht wird zerstört …' : 'Nachricht wird gesucht …');
+    showCheck(destroying ? 'Nachricht wird zerstört …' : 'Nachricht wird gesucht …');
     try {
       const { state } = await request(destroying ? 'destroy' : 'status', { id }, token);
       if (state === 'available' && !destroying) {
-        showStatus('');
+        $('check').hidden = true;
         read.hidden = false;
       } else {
         showState(state, destroying);
       }
     } catch (error) {
-      if (error.status === 410) showFinal(error.message, { error: true });
-      else {
-        showStatus(error.message, { error: true });
-        retry.hidden = false;
-      }
+      if (error.status === 410) showFinal(error.message);
+      else showCheck(error.message, { failed: true });
     }
   };
   retry.addEventListener('click', check);
   open.addEventListener('click', async () => {
     open.disabled = true;
-    showStatus('Nachricht wird geöffnet …');
+    showStatus('');
+    setText(open, 'Nachricht wird geöffnet …');
     try {
       const rawKey = decode64(keyText);
       let key;
@@ -173,22 +191,25 @@ function useLink(id, token, keyText) {
         showState(state);
         return;
       }
-      read.hidden = true;
       try {
         const message = await decryptMessage(key, cryptoContext, recipient, packet);
-        if (leaving) return;
+        read.classList.add('is-opening');
+        await new Promise(resolve => setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1_050));
+        // Closed while the envelope was opening.
+        if (leaving || read.hidden) return;
+        read.hidden = true;
         $('message-text').textContent = message;
-        showStatus('');
         revealed.hidden = false;
         $('revealed-title').focus();
       } catch {
-        showFinal('Die Nachricht konnte nicht entschlüsselt werden.', { error: true });
+        showFinal('Die Nachricht konnte nicht entschlüsselt werden.');
       }
     } catch (error) {
-      if (error.status === 410) showFinal(error.message, { error: true });
+      if (error.status === 410) showFinal(error.message);
       else showStatus(error.message, { error: true });
     } finally {
       open.disabled = false;
+      setText(open, 'Nachricht öffnen');
     }
   });
   check();
@@ -212,17 +233,22 @@ function openDialog(dialog) {
   // Native dialogs focus their first control; leave selection to the user.
   document.activeElement.blur();
 }
-const film = createFilm($('info'));
+// Here the explanation begins where the film turns to 1-Time: “Nur eine einzige Nachricht?”
+const film = createFilm($('info'), { from: { de: 53, en: 54.25 } });
 $('show-info').addEventListener('click', () => {
   film.show();
   openDialog($('info'));
 });
 $('info').addEventListener('close', () => film.pause());
+function closeMessage() {
+  clearRevealed();
+  showFinal('Nachricht geschlossen. Sie wurde vom Server und aus diesem Tab entfernt.', { clean: true });
+}
+$('close-message').addEventListener('click', closeMessage);
 $('close-page').addEventListener('click', event => {
-  if (!revealed.hidden) {
+  if (!revealed.hidden || read.classList.contains('is-opening')) {
     event.preventDefault();
-    clearRevealed();
-    showFinal('Nachricht geschlossen. Sie wurde vom Server und aus diesem Tab entfernt.', { clean: true });
+    closeMessage();
   } else if (!$('links').hidden && !linkCopied) {
     event.preventDefault();
     openDialog($('leave'));
@@ -240,7 +266,7 @@ window.addEventListener('pageshow', event => {
 const readLink = /^#read\.([a-f0-9]{32})\.([A-Za-z0-9_-]{43})\.([A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])$/.exec(location.hash);
 const destroyLink = /^#destroy\.([a-f0-9]{32})\.([A-Za-z0-9_-]{43})$/.exec(location.hash);
 if (destroyLink) useLink(...destroyLink.slice(1));
-else if (!crypto.subtle) showFinal('Öffne diese Seite über HTTPS oder lokal, um Nachrichten zu verschlüsseln.', { error: true });
+else if (!crypto.subtle) showFinal('Öffne diese Seite über HTTPS oder lokal, um Nachrichten zu verschlüsseln.');
 else if (readLink) useLink(...readLink.slice(1));
-else if (location.hash) showFinal('Der Link ist ungültig oder unvollständig.', { error: true });
+else if (location.hash) showFinal('Der Link ist ungültig oder unvollständig.');
 else create.hidden = false;

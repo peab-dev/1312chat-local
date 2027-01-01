@@ -24,19 +24,25 @@
     </header>
     <main class="one-time" aria-labelledby="page-title">
       <h1 id="page-title">1-Time-Message</h1>
-      <noscript><p>Diese Seite benötigt JavaScript für die Verschlüsselung im Browser.</p></noscript>
       <p id="status" role="status" hidden></p>
       <div class="frame">
       <button id="show-info" class="corner-button corner-info" type="button" aria-label="Infos" title="Infos" aria-haspopup="dialog" aria-controls="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="6.500" r="1.300" fill="currentColor" stroke="none"/><path d="M12 11v7"/></svg></button>
       <a id="close-page" class="corner-button corner-close" href="/" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></a>
+      <noscript><div class="one-time-card"><p>Diese Seite benötigt JavaScript für die Verschlüsselung im Browser.</p></div></noscript>
+      <section id="check" class="one-time-card is-centered" hidden>
+        <span class="wait-spinner" aria-hidden="true"></span>
+        <p id="check-message" role="status"></p>
+        <button id="retry" class="button primary" type="button" hidden>Erneut versuchen</button>
+      </section>
       <form id="create" class="one-time-card" autocomplete="off" hidden>
-        <p>Schreibe eine private Nachricht, die sich genau einmal öffnen lässt.</p>
-        <label for="text">Nachricht</label>
-        <textarea id="text" class="edge" rows="6" maxlength="4000" required spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-        <div class="one-time-actions">
-          <div>
-            <label for="ttl">Link gültig für</label>
-            <select id="ttl" class="edge">
+        <div class="read-icon write-icon" aria-hidden="true"><svg viewBox="0 3 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="write-line" pathLength="1" d="M6 37c2.700-3.500 4.300-3.500 5.300 0s3 3 5.300 0 4-2.500 5.400-1"/><path class="write-pen" d="M22 36 25.300 27.900 36.600 16.600a3.400 3.400 0 0 1 4.800 4.800L30.100 32.700Z"/></svg></div>
+        <h2>Schreibe eine private Nachricht</h2>
+        <div class="write-box edge">
+          <label class="sr-only" for="text">Nachricht</label>
+          <textarea id="text" rows="6" maxlength="4000" required spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Deine Nachricht …"></textarea>
+          <div class="write-bar">
+            <label for="ttl">Gültig für</label>
+            <select id="ttl" class="validity">
               <option value="5">5 Minuten</option>
               <option value="15">15 Minuten</option>
               <option value="60">1 Stunde</option>
@@ -45,42 +51,49 @@
               <option value="1440" selected>1 Tag</option>
               <option value="10080">7 Tage</option>
             </select>
+            <span id="text-count" class="write-count">0 / 4.000</span>
           </div>
-          <button class="button primary" type="submit">Verschlüsseln und Links erstellen</button>
         </div>
+        <button class="button primary wide" type="submit">Nachricht versenden</button>
+        <p class="small-hint">Sie lässt sich genau 1× öffnen.</p>
       </form>
       <section id="links" class="one-time-card" aria-labelledby="links-title" hidden>
-        <h2 id="links-title" tabindex="-1">Deine Links</h2>
-        <p>Gültig bis <time id="expiry"></time>.</p>
-        <div class="one-time-field">
-          <h3>1-Time-Link</h3>
-          <p>Schick ihn privat an die andere Person. Er lässt sich einmal öffnen.</p>
+        <div class="link-panel">
+          <h2 id="links-title" tabindex="-1">Dein 1-Time-Link ist fertig</h2>
+          <ol class="invite-steps">
+            <li id="step-copy"><span class="step-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="m6 12.500 4 4 8-9"/></svg></span><span>Kopiere den 1-Time-Link.<span class="step-done sr-only" hidden> Erledigt.</span></span></li>
+            <li><span class="step-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="m6 12.500 4 4 8-9"/></svg></span><span>Schicke ihn privat an die andere Person.</span></li>
+          </ol>
           <button type="button" class="button edge copy-button" data-copy="message-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>1-Time-Link kopieren</span></button>
           <input id="message-link" class="edge" type="text" readonly autocomplete="off" spellcheck="false" aria-label="1-Time-Link" hidden>
+          <p class="link-expiry">1× lesbar, gültig bis <time id="expiry"></time></p>
         </div>
-        <div class="one-time-field destroy-field">
+        <div class="destroy-field">
           <p>Nur für dich: Der Zerstörungslink löscht die Nachricht, solange sie ungelesen ist.</p>
           <button type="button" class="destroy-copy" data-copy="destroy-link"><span>Zerstörungslink kopieren</span></button>
           <input id="destroy-link" class="edge" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Zerstörungslink" hidden>
         </div>
       </section>
-      <section id="read" class="one-time-card" aria-labelledby="read-title" hidden>
-        <h2 id="read-title">Private Nachricht</h2>
-        <p>Du kannst diese Nachricht einmal öffnen. Beim Neuladen oder Schließen verschwindet sie.</p>
-        <button id="open" class="button primary" type="button">Nachricht öffnen</button>
+      <section id="read" class="one-time-card is-centered edge" aria-labelledby="read-title" hidden>
+        <div class="read-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g class="letter"><path class="letter-flap-open" d="M7.500 12.500 21.500 3.500a4.600 4.600 0 0 1 5 0l14 9Z"/><g class="letter-sheet"><path d="M12 37V16.500a2.500 2.500 0 0 1 2.500-2.500h19a2.500 2.500 0 0 1 2.500 2.500V37"/><path d="M17 19.500h14M17 24h9"/></g><path class="letter-pocket" d="M7.500 12.500 21.500 25.800a3.600 3.600 0 0 0 5 0l14-13.300A5 5 0 0 1 42 16v16a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V16a5 5 0 0 1 1.500-3.500Z"/><path class="letter-flap" d="M7.500 12.500A5 5 0 0 1 11 11h26a5 5 0 0 1 3.500 1.500l-14 13.300a3.600 3.600 0 0 1-5 0Z"/></g></svg></div>
+        <h2 id="read-title">Du hast eine private Nachricht</h2>
+        <p>Du kannst sie genau einmal öffnen. Beim Neuladen oder Schließen verschwindet sie.</p>
+        <button id="open" class="button primary wide" type="button">Nachricht öffnen</button>
       </section>
-      <section id="revealed" class="one-time-card" aria-labelledby="revealed-title" hidden>
+      <section id="revealed" class="one-time-card edge" aria-labelledby="revealed-title" hidden>
         <h2 id="revealed-title" tabindex="-1">Deine Nachricht</h2>
         <p id="message-text" dir="auto"></p>
+        <button id="close-message" class="button quiet" type="button">Schließen</button>
+        <p class="small-hint">Durch Schließen löschst du die Nachricht hier. Vom Server wurde sie bereits gelöscht!</p>
       </section>
-      <section id="done" class="ended" hidden>
+      <section id="done" class="one-time-card is-centered" hidden>
         <div class="clean-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="clean-shield" pathLength="1" d="M23 6 9 11v11c0 9 5.600 16.500 14 20 8.400-3.500 14-11 14-20V11Z"/><path class="clean-check" pathLength="1" d="m16.500 23.500 4.800 4.800 9-9.600"/><path class="clean-spark" d="M41 3.500c.6 2.900 1.600 3.900 4.500 4.500-2.900.6-3.900 1.600-4.500 4.500-.6-2.900-1.600-3.900-4.500-4.500 2.900-.6 3.900-1.600 4.500-4.500Z" fill="currentColor" stroke="none"/><path class="clean-spark" d="M42 33c.4 1.900 1.100 2.600 3 3-1.900.4-2.600 1.100-3 3-.4-1.900-1.100-2.600-3-3 1.900-.4 2.600-1.100 3-3Z" fill="currentColor" stroke="none"/></svg></div>
+        <div class="clean-icon spent-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21c4.500 6.500 10.800 9.500 18 9.500S37.500 27.500 42 21M24 30.500V37M12.500 27 9 32.500M35.500 27l3.500 5.500"/></svg></div>
         <p id="done-message" role="status" tabindex="-1"></p>
       </section>
       </div>
       <a id="create-another" class="one-time-back" href="/1time" hidden>Neue 1-Time-Message</a>
-      <button id="retry" class="button quiet" type="button" hidden>Erneut versuchen</button>
-      <a id="start-over" class="one-time-back" href="/1time" hidden>Eigene 1-Time-Message</a>
+      <a id="start-over" class="one-time-back" href="/1time" hidden>Neue 1-Time-Message erstellen</a>
     </main>
   </div>
   <dialog id="info" class="room-info" aria-labelledby="info-title">

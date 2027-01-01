@@ -9,8 +9,8 @@ const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser = await chromium.launch({ headless: true, ...(existsSync(chrome) ? { executablePath: chrome } : {}) });
 const errors = [];
 try {
-  const owner = await browser.newPage();
-  const guest = await browser.newPage();
+  const owner = await browser.newPage({ locale: 'de-AT' });
+  const guest = await browser.newPage({ locale: 'de-AT' });
   await owner.clock.install();
   for (const page of [owner, guest]) page.on('pageerror', error => errors.push(error.message));
   const create = async () => {

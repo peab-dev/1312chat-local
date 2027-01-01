@@ -10,8 +10,8 @@ const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 const browser = await chromium.launch({ headless: true, ...(existsSync(chromePath) ? { executablePath: chromePath } : {}) });
 const errors = [];
 try {
-  const contextA = await browser.newContext();
-  const contextB = await browser.newContext();
+  const contextA = await browser.newContext({ locale: 'de-AT' });
+  const contextB = await browser.newContext({ locale: 'de-AT' });
   const a = await contextA.newPage();
   const b = await contextB.newPage();
   await a.clock.install();
@@ -28,6 +28,13 @@ try {
   await a.getByRole('button', { name: 'Infos', exact: true }).click();
   assert.equal(await a.locator('#room-info').isVisible(), true);
   assert.equal(await a.locator('#room-details').isVisible(), false);
+  // The video comes first and loads on demand; text and animations unfold below it.
+  const video = a.locator('#room-info video');
+  assert.equal(await video.isVisible(), true);
+  assert.match(await video.evaluate(el => el.src), /\/erklaervideo\.mp4$/);
+  assert.equal(await a.locator('#room-info .tabs').isVisible(), false);
+  await a.getByText('Ausführlich mit Text und Animation', { exact: true }).click();
+  await a.locator('#room-info .tabs').waitFor();
   assert.equal(await a.locator('.flow-chat').isVisible(), true);
   // The steps stand above the picture: done ones are ticked, only the current one is at full strength.
   assert.ok(await a.locator('.flow-chat').evaluate(el => el.querySelector('ol').getBoundingClientRect().bottom <= el.querySelector('svg').getBoundingClientRect().top));
@@ -40,12 +47,7 @@ try {
     });
     assert.deepEqual(steps.map(([tick]) => tick), ['1', '1', '0', '0', '0']);
     assert.deepEqual(steps.map(([, color]) => color === 'rgb(29, 45, 67)'), [false, false, true, false, false]);
-    const more = a.locator(`.flow-${kind} + .more`);
-    assert.equal(await more.locator('section').last().isVisible(), false);
-    await more.getByText('Mehr', { exact: true }).click();
-    await more.locator('section').last().waitFor();
-    await more.getByText('Weniger', { exact: true }).click();
-    await more.locator('section').last().waitFor({ state: 'hidden' });
+    assert.equal(await a.locator(`.flow-${kind} + .more-content section`).last().isVisible(), true);
   }
   await a.getByRole('radio', { name: '1-Time', exact: true }).check();
   assert.equal(await a.locator('.flow-one').isVisible(), true);
@@ -53,6 +55,8 @@ try {
   await a.getByRole('radio', { name: 'Technologie', exact: true }).check();
   assert.equal(await a.locator('.tab-tech').isVisible(), true);
   assert.equal(await a.locator('.flow-one').isVisible(), false);
+  await a.locator('#room-info').getByText('Weniger', { exact: true }).click();
+  await a.locator('#room-info .tabs').waitFor({ state: 'hidden' });
   await a.keyboard.press('Escape');
   await a.getByRole('button', { name: 'Chat', exact: true }).click();
   await a.waitForFunction(() => document.getElementById('invitation').value.includes('#invite='));
@@ -174,7 +178,7 @@ try {
   assert.equal(await a.locator('#invitation').inputValue(), '');
   assert.equal(await a.locator('#fingerprint').textContent(), await b.locator('#fingerprint').textContent());
   // A third context cannot claim an already used invitation.
-  const c = await browser.newPage();
+  const c = await browser.newPage({ locale: 'de-AT' });
   await c.goto(invitation);
   await c.getByRole('button', { name: 'Gespräch beitreten', exact: true }).click();
   await c.getByText('Diese Einladung ist nicht mehr gültig.', { exact: true }).waitFor();
@@ -310,7 +314,7 @@ try {
   await b.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await b.locator('#clock-seconds').evaluate(el => getComputedStyle(el).animationName), 'none');
   // Mobile layout must not overflow, screenshot contains no credentials or message text.
-  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const mobile = await browser.newPage({ locale: 'de-AT', viewport: { width: 390, height: 844 } });
   await mobile.goto(origin);
   await mobile.locator('#splash-screen').waitFor({ state: 'hidden' });
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

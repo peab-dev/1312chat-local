@@ -1,4 +1,5 @@
 import { decode64, decryptMessage, encode64, encryptMessage, importKey } from './crypto.js';
+import { dateLocale, setText, showVideo } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const status = $('status');
@@ -10,6 +11,10 @@ const revealed = $('revealed');
 const startOver = $('start-over');
 const cryptoContext = '1time';
 const recipient = 'reader';
+const copyTexts = {
+  'message-link': { again: '1-Time-Link erneut kopieren', copied: '1-Time-Link kopiert.' },
+  'destroy-link': { again: 'Zerstörungslink erneut kopieren', copied: 'Zerstörungslink kopiert.' },
+};
 let leaving = false;
 let copyReporting;
 let toastTimer;
@@ -19,7 +24,7 @@ function showStatus(message, { error = false, toast = false } = {}) {
   clearTimeout(toastTimer);
   // Keep the text while a confirmation fades out.
   if (message) {
-    status.textContent = message;
+    setText(status, message);
     status.className = `notice${error ? ' error' : ''}${toast ? ' toast' : ''}`;
   }
   status.hidden = !message;
@@ -75,7 +80,7 @@ create.addEventListener('submit', async event => {
     if (result.reportCopies) copyReporting = { id: result.id, token: result.destroyToken };
     const expiry = new Date(result.expiresAt);
     $('expiry').dateTime = expiry.toISOString();
-    $('expiry').textContent = new Intl.DateTimeFormat('de-AT', { dateStyle: 'medium', timeStyle: 'short' }).format(expiry);
+    setText($('expiry'), () => new Intl.DateTimeFormat(dateLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(expiry));
     create.reset();
     create.hidden = true;
     $('links').hidden = $('create-another').hidden = false;
@@ -91,13 +96,13 @@ create.addEventListener('submit', async event => {
 for (const button of document.querySelectorAll('[data-copy]')) {
   button.addEventListener('click', async () => {
     const input = $(button.dataset.copy);
-    const { name } = button.dataset;
+    const { again, copied } = copyTexts[input.id];
     try {
       await navigator.clipboard.writeText(input.value);
       input.hidden = true;
       if (input.id === 'message-link') linkCopied = true;
-      button.querySelector('span').textContent = `${name} erneut kopieren`;
-      showStatus(`${name} kopiert.`, { toast: true });
+      setText(button.querySelector('span'), again);
+      showStatus(copied, { toast: true });
       if (copyReporting) {
         const { id, token } = copyReporting;
         const linkType = input.id === 'message-link' ? 'read' : 'destroy';
@@ -119,7 +124,7 @@ function showFinal(message, { error = false, clean = false } = {}) {
   $('done').hidden = !clean;
   if (clean) {
     showStatus('');
-    $('done-message').textContent = message;
+    setText($('done-message'), message);
     $('done-message').focus();
   } else showStatus(message, { error });
 }
@@ -206,7 +211,12 @@ function openDialog(dialog) {
   // Native dialogs focus their first control; leave selection to the user.
   document.activeElement.blur();
 }
-$('show-info').addEventListener('click', () => openDialog($('info')));
+const video = $('info').querySelector('video');
+$('show-info').addEventListener('click', () => {
+  showVideo(video);
+  openDialog($('info'));
+});
+$('info').addEventListener('close', () => video.pause());
 $('close-page').addEventListener('click', event => {
   if (!revealed.hidden) {
     event.preventDefault();

@@ -11,8 +11,8 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:browser": "node test/browser.mjs && node test/browser-handshake.mjs",
-    "check": "node --check server.mjs && node --check public/app.js && node --check public/crypto.js && node --check public/handshake.js && node --check public/gate.js && node --check public/one-time.js",
+    "test:browser": "node test/browser.mjs && node test/browser-handshake.mjs && node test/browser-language.mjs",
+    "check": "node --check server.mjs && node --check public/app.js && node --check public/crypto.js && node --check public/handshake.js && node --check public/gate.js && node --check public/i18n.js && node --check public/en.js && node --check public/one-time.js",
     "build:crypto": "esbuild vendor-entry.mjs --bundle --format=esm --platform=browser --target=es2022 --outfile=public/vendor/hpke.js --legal-comments=linked"
   },
   "devDependencies": {

@@ -1,65 +1,43 @@
 <p align="center">
-  <a href="https://1312chat.org"><img src="docs/bilder/logo.png" width="640" alt="1312chat: So sicher wie ein 4-Augen-Gespräch."></a>
+  <a href="https://1312chat.org"><img src="docs/bilder/logo.png" width="560" alt="1312chat: So sicher wie ein 4-Augen-Gespräch."></a>
 </p>
 
-<p align="center">
-  Verschlüsselte 1:1-Gespräche und Nachrichten, die sich genau einmal öffnen lassen.<br>
-  Ohne Konto, ohne Datenbank, ohne Installation.
-</p>
+<p align="center"><a href="https://1312chat.org"><strong>1312chat.org öffnen / open</strong></a></p>
 
-<p align="center"><a href="https://1312chat.org"><strong>1312chat.org öffnen</strong></a></p>
+<h3 align="center">🇩🇪 So funktioniert 1312chat</h3>
 
-<p align="center">🇩🇪 Deutsch &nbsp;|&nbsp; <a href="#english">🇬🇧 English version</a></p>
+https://github.com/user-attachments/assets/ab342c96-0d04-4448-b917-c6c9e54db690
 
-![Startseite mit der Auswahl zwischen Chat und 1-Time](docs/bilder/auswahl.png)
+<p align="center"><a href="#so-gehts">Kurz erklärt</a> · <a href="docs/bilder/erklaervideo.mp4">Videodatei</a></p>
 
-| | Chat | 1-Time |
-|---|---|---|
-| **Wofür** | Gespräch zu zweit | Eine einzelne Nachricht |
-| **Zugang** | Einladungslink für genau einen Beitritt | 1-Time-Link, einmal lesbar |
-| **Dauer** | Höchstens 1 Stunde | 5 Minuten bis 7 Tage, Standard 1 Tag |
-| **Danach** | Verlauf vom Server entfernt | Beim Öffnen vom Server gelöscht |
+<h3 align="center">🇬🇧 How 1312chat works</h3>
+
+https://github.com/user-attachments/assets/aaaf5e72-256d-43be-b6d5-88fd4c4548eb
+
+<p align="center"><a href="#english">In short</a> · <a href="docs/bilder/erklaervideo-en.mp4">Video file</a></p>
+
+## So geht’s
+
+Verschlüsselt zu zweit chatten oder eine Nachricht schicken, die sich genau einmal öffnen lässt. Ohne Konto, ohne Datenbank, ohne Installation. Auf Deutsch und Englisch.
+
+**Chat:** Starte ein Gespräch und schick den Einladungslink privat weiter. Tippt beide auf dieselbe vereinbarte Zahl und schreibt los. Nach dem Beenden, spätestens nach 1 Stunde, ist der Verlauf vom Server gelöscht.
+
+**1-Time:** Schreib eine Nachricht und schick den 1-Time-Link privat weiter. Beim Öffnen wird sie vom Server gelöscht, ungelesen nach 5 Minuten bis 7 Tagen.
+
+## Sicherheit
+
+- Dein Browser verschlüsselt jede Nachricht vor dem Senden mit AES-256-GCM. Der Server sieht den Text nie.
+- Im Chat entstehen die Schlüssel mit X-Wing (X25519 und ML-KEM-768), das auch Angriffen mit Quantencomputern standhalten soll.
+- Der Server hält verschlüsselte Inhalte nur im Arbeitsspeicher.
 
 > [!WARNING]
-> 1312chat ist ein funktionsfähiger Prototyp ohne unabhängige Sicherheitsprüfung. Für besonders schützenswerte Kommunikation eignet sich eine etablierte, geprüfte Lösung besser.
+> 1312chat ist ein Prototyp ohne unabhängige Sicherheitsprüfung. Dein Gegenüber kann Inhalte kopieren, und der Server sieht Verbindungsdaten wie IP-Adressen. Nutze für besonders schützenswerte Kommunikation eine geprüfte Lösung.
 
-## Chat
+Mehr dazu: [Bedienung und Sicherheitsmodell](docs/SICHERHEIT.md) · [Sicherheitslücke melden](SECURITY.md)
 
-1. Gespräch starten und den Einladungslink privat weitergeben.
-2. Außerhalb des Chats eine der fünf Zahlen vereinbaren. Beide tippen auf dieselbe.
-3. Schreiben. Jede Person kann Nachrichten für beide ausblenden oder löschen.
-4. Beenden. Der Verlauf verschwindet für beide, spätestens nach 1 Stunde.
+## Selbst starten
 
-![Ein Gespräch mit Beispielnachrichten](docs/bilder/chat.png)
-
-| Auswahl | Gemeinsame Zahl | Gespräch |
-|:---:|:---:|:---:|
-| <img src="docs/bilder/auswahl-mobil.png" width="240" alt="Auswahl am Handy"> | <img src="docs/bilder/zahlen-mobil.png" width="240" alt="Fünf Zahlen zur Auswahl am Handy"> | <img src="docs/bilder/chat-mobil.png" width="240" alt="Gespräch am Handy"> |
-
-## 1-Time-Message
-
-Nachricht schreiben, Gültigkeit wählen und den 1-Time-Link privat verschicken. Erst „Nachricht öffnen“ ruft den Inhalt ab und löscht ihn vom Server. Eine Linkvorschau im Messenger zählt nicht als Öffnen. Mit dem Zerstörungslink lässt sich eine ungelesene Nachricht vorzeitig löschen.
-
-| Schreiben | Links kopieren | Einmal lesen |
-|:---:|:---:|:---:|
-| <img src="docs/bilder/1time-schreiben.png" width="240" alt="1-Time-Message schreiben"> | <img src="docs/bilder/1time-links.png" width="240" alt="1-Time-Link und Zerstörungslink kopieren"> | <img src="docs/bilder/1time-lesen.png" width="240" alt="Geöffnete 1-Time-Message"> |
-
-## Verschlüsselung
-
-- **Nachrichten:** AES-256-GCM, verschlüsselt im Browser vor dem Senden.
-- **Schlüsselaustausch im Chat:** HPKE mit X-Wing, einer Kombination aus X25519 und dem Post-Quanten-Verfahren ML-KEM-768. Der Einladungslink enthält keinen Nachrichtenschlüssel.
-- **1-Time:** Der Schlüssel steckt im Fragment des 1-Time-Links. Der Browser überträgt ihn nicht an den Server.
-- **Speicherung:** Der Server hält nur verschlüsselte Inhalte, ausschließlich im Arbeitsspeicher. Ein Neustart beendet alle Chats und macht 1-Time-Links ungültig.
-
-**Grenzen:** Dein Gegenüber kann Inhalte kopieren oder abfotografieren. Server und Transportanbieter sehen Verbindungsdaten wie IP-Adressen und Zeitpunkte. Wer den ausgelieferten Programmcode verändert, könnte Schlüssel auslesen.
-
-Alle Einzelheiten stehen in [Bedienung und Sicherheitsmodell](docs/SICHERHEIT.md).
-
-## Schnellstart
-
-Zum Schreiben musst du nichts installieren: [1312chat.org](https://1312chat.org) öffnen genügt.
-
-Für einen eigenen Server brauchst du nur [Node.js](https://nodejs.org) ab Version 22. `npm install` ist dafür nicht nötig.
+Du brauchst nur [Node.js](https://nodejs.org) ab Version 22:
 
 ```sh
 git clone https://github.com/peab-dev/1312chat-local.git
@@ -67,103 +45,29 @@ cd 1312chat-local
 npm start
 ```
 
-Danach <http://127.0.0.1:1312> öffnen. Der Server läuft nur lokal: Links funktionieren in Browsern auf demselben Rechner. Zum Ausprobieren öffnest du den Einladungslink einfach in einem zweiten Fenster.
+Öffne dann <http://127.0.0.1:1312>. Die Links funktionieren nur auf diesem Rechner. Für andere Geräte brauchst du eine HTTPS-Adresse, zum Beispiel über einen [Cloudflare Tunnel](docs/CLOUDFLARE-TUNNEL.md).
 
-**Mit einem zweiten Gerät:** Dafür braucht der Server eine öffentliche HTTPS-Adresse. Wie du sie selbst einrichtest, beschreibt [Schritt für Schritt: Cloudflare Tunnel](docs/CLOUDFLARE-TUNNEL.md). Das ist optional und kein Teil des Programms.
-
-## Entwickeln und prüfen
-
-```sh
-npm ci
-npm run check
-npm test
-npm run test:browser
-```
-
-Die Browsertests verwenden Playwright. Die Oberfläche liegt als HTML, CSS und JavaScript ohne Build-Schritt in `public/`.
-
-| Pfad | Inhalt |
-|---|---|
-| `server.mjs` | Webserver, Räume und 1-Time-Messages |
-| `public/` | Oberfläche und Verschlüsselung im Browser |
-| `public/vendor/` | Gebündelte HPKE-Bibliothek mit Lizenzhinweisen |
-| `test/` | Sicherheits-, Protokoll- und Browsertests |
-
-Sicherheitslücken bitte vertraulich melden, siehe [SECURITY.md](SECURITY.md).
+Tests: `npm ci`, dann `npm test` und `npm run test:browser`.
 
 ## Lizenz
 
-[MIT](LICENSE). Die mitgelieferten Kryptobibliotheken stehen unter ihren eigenen Lizenzen, siehe [Lizenzhinweise](public/vendor/hpke.js.LEGAL.txt).
+[MIT](LICENSE). Für die mitgelieferten Kryptobibliotheken gelten [eigene Lizenzen](public/vendor/hpke.js.LEGAL.txt).
 
 ---
 
 ## English
 
-<p><a href="#readme">🇩🇪 Zur deutschen Fassung</a></p>
+Chat in private with one other person, or send a message that can be opened exactly once. Encrypted, with no account, no database and nothing to install. Open [1312chat.org](https://1312chat.org) and switch between DE and EN at the top.
 
-Encrypted one-to-one chats and messages that can be opened exactly once. No account, no database, nothing to install. The interface and the detailed documentation are in German.
+**Chat:** Start a conversation and share the invitation link privately. Both tap the number you agreed on, then write. Once the chat ends, after 1 hour at the latest, the history is deleted from the server.
 
-| | Chat | 1-Time |
-|---|---|---|
-| **Purpose** | A conversation between two people | A single message |
-| **Access** | Invitation link that admits one person | 1-Time link, readable once |
-| **Duration** | 1 hour at most | 5 minutes to 7 days, 1 day by default |
-| **Afterwards** | History removed from the server | Deleted from the server when opened |
+**1-Time:** Write a message and share the 1-Time link privately. Opening it deletes it from the server; unread messages expire after 5 minutes to 7 days.
+
+**Security:** Your browser encrypts every message with AES-256-GCM before sending, so the server never sees the text. Chat keys are created with X-Wing (X25519 and ML-KEM-768), which is designed to resist quantum computers too. The server keeps encrypted content in memory only.
 
 > [!WARNING]
-> 1312chat is a working prototype that has not been independently audited. For highly sensitive communication, use an established, audited solution.
+> 1312chat is a prototype without an independent security audit. The other person can copy what they see, and the server sees connection data such as IP addresses. Use an audited solution for highly sensitive communication.
 
-### How a chat works
+**Run it yourself:** With [Node.js](https://nodejs.org) 22 or later, run the three commands [above](#selbst-starten) and open <http://127.0.0.1:1312>. Links only work on that computer; other devices need an HTTPS address, for example through a [Cloudflare Tunnel](docs/CLOUDFLARE-TUNNEL.md) (guide in German).
 
-1. Start a conversation and share the invitation link privately.
-2. Agree on one of the five numbers outside the chat. Both of you tap the same one.
-3. Write. Either person can hide or delete messages for both.
-4. End the chat. The history disappears for both, after 1 hour at the latest.
-
-### How a 1-Time message works
-
-Write a message, choose how long it stays valid and send the 1-Time link privately. Only the “Nachricht öffnen” (open message) button retrieves the content and deletes it from the server. A link preview in a messenger does not count as opening. The destroy link deletes an unread message early.
-
-### Encryption
-
-- **Messages:** AES-256-GCM, encrypted in the browser before sending.
-- **Key exchange in chats:** HPKE with X-Wing, which combines X25519 with the post-quantum algorithm ML-KEM-768. The invitation link contains no message key.
-- **1-Time:** The key is part of the 1-Time link’s fragment. The browser does not send it to the server.
-- **Storage:** The server only holds encrypted content, and only in memory. A restart ends all chats and invalidates 1-Time links.
-
-**Limits:** The other person can copy or photograph what they see. The server and network providers see connection data such as IP addresses and times. Anyone who can alter the delivered code could read keys.
-
-More detail (in German): [usage and security model](docs/SICHERHEIT.md).
-
-### Quick start
-
-To write, you do not need to install anything: just open [1312chat.org](https://1312chat.org).
-
-To run your own server, you only need [Node.js](https://nodejs.org) 22 or later. `npm install` is not required.
-
-```sh
-git clone https://github.com/peab-dev/1312chat-local.git
-cd 1312chat-local
-npm start
-```
-
-Then open <http://127.0.0.1:1312>. The server runs locally only: links work in browsers on the same computer. To try it out, open the invitation link in a second window.
-
-**With a second device:** The server then needs a public HTTPS address. The [Cloudflare Tunnel guide](docs/CLOUDFLARE-TUNNEL.md) (in German) explains step by step how to set one up. This is optional and not part of the program.
-
-### Development and tests
-
-```sh
-npm ci
-npm run check
-npm test
-npm run test:browser
-```
-
-The browser tests use Playwright. The interface in `public/` is plain HTML, CSS and JavaScript without a build step.
-
-Please report vulnerabilities privately through the repository’s **Security** tab, see [SECURITY.md](SECURITY.md) (in German).
-
-### License
-
-[MIT](LICENSE). The bundled cryptography libraries have their own licenses, see the [license notices](public/vendor/hpke.js.LEGAL.txt).
+Licensed under [MIT](LICENSE). More details, in German: [usage and security model](docs/SICHERHEIT.md), [reporting vulnerabilities](SECURITY.md).

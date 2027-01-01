@@ -331,6 +331,25 @@ test('origin, host, content type, payload and response hardening', async (t) => 
   assert.equal(response.headers.get('access-control-allow-origin'), null);
   assert.equal((await fetch(`${origin}/server.mjs`)).status, 404);
 });
+test('explainer videos are served in parts from fixed paths; only they may be cached', async (t) => {
+  const { origin } = await fixture(t);
+  const get = (path, range) => fetch(origin + path, { headers: range ? { Range: range } : {} });
+  const whole = await get('/erklaervideo.mp4');
+  const size = (await whole.arrayBuffer()).byteLength;
+  assert.equal(whole.status, 200);
+  assert.equal(whole.headers.get('content-type'), 'video/mp4');
+  assert.equal(whole.headers.get('cache-control'), 'public, max-age=3600');
+  assert.equal(Number(whole.headers.get('content-length')), size);
+  for (const [range, start, end] of [['bytes=0-1', 0, 1], ['bytes=100-', 100, size - 1], ['bytes=-10', size - 10, size - 1], [`bytes=5-${size * 2}`, 5, size - 1]]) {
+    const part = await get('/erklaervideo.mp4', range);
+    assert.equal(part.status, 206);
+    assert.equal(part.headers.get('content-range'), `bytes ${start}-${end}/${size}`);
+    assert.equal((await part.arrayBuffer()).byteLength, end - start + 1);
+  }
+  assert.equal((await get('/erklaervideo.mp4', `bytes=${size}-`)).status, 416);
+  assert.equal((await get('/erklaervideo.jpg')).headers.get('content-type'), 'image/jpeg');
+  assert.equal((await get('/erklaervideo.png')).status, 404);
+});
 test('production pages load no third-party scripts', async (t) => {
   const { origin } = await fixture(t, { origin: 'https://1312chat.org' });
   for (const path of ['/', '/1time']) {

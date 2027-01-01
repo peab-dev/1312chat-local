@@ -1,5 +1,6 @@
 import { encryptMessage, decryptMessage } from './crypto.js';
 import { numberCommit, validateGate } from './gate.js';
+import { dateLocale, formatNumber, localize, removeLabel, setLabel, setPlainText, setText, showVideo } from './i18n.js';
 import { PROTOCOL, HandshakeError, createOffer, acceptOffer, completeOffer, makeProof, checkProof, invitationFragment, parseInvitation } from './handshake.js';
 
 const $ = (id) => document.getElementById(id);
@@ -50,10 +51,10 @@ function updateClock() {
   const remaining = Math.max(0, Math.ceil((session.expiresAt - Date.now()) / 1000));
   $('clock-minutes').textContent = String(Math.floor(remaining / 60)).padStart(2, '0');
   $('clock-seconds').textContent = String(remaining % 60).padStart(2, '0');
-  $('countdown').setAttribute('aria-label', `Raum schließt in ${Math.floor(remaining / 60)} Minuten und ${remaining % 60} Sekunden`);
+  setLabel($('countdown'), 'aria-label', 'Raum schließt in {minutes} Minuten und {seconds} Sekunden', { minutes: Math.floor(remaining / 60), seconds: remaining % 60 });
 }
 function setConnection(text, state) {
-  $('connection').textContent = text;
+  setText($('connection'), text);
   $('connection').dataset.state = state;
 }
 function openDialog(dialog) {
@@ -80,7 +81,7 @@ function notice(message, error = false) {
   clearTimeout(noticeTimer);
   // Keep the text while a confirmation fades out.
   if (message) {
-    $('notice').textContent = message;
+    setText($('notice'), message);
     $('notice').classList.toggle('error', error);
     $('notice').classList.toggle('toast', !error);
     if (!error) noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 3_500);
@@ -89,12 +90,11 @@ function notice(message, error = false) {
 }
 function updateSend() {
   const send = $('send');
-  const label = sending ? 'Wird gesendet …' : 'Verschlüsselt senden';
   send.disabled = !session?.ready || !session.unlocked || sending || !$('message').value.trim();
-  if (send.textContent !== label) send.textContent = label;
+  setText(send, sending ? 'Wird gesendet …' : 'Verschlüsselt senden');
 }
 function updateDraft() {
-  $('character-count').textContent = `${$('message').value.length.toLocaleString('de-AT')} / 4.000`;
+  setText($('character-count'), () => `${formatNumber($('message').value.length)} / ${formatNumber(4000)}`);
   updateSend();
 }
 function closeEmojiPicker() {
@@ -111,8 +111,8 @@ function showEmojiCategory(category) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = emoji;
-    button.setAttribute('aria-label', label);
-    button.title = label;
+    setLabel(button, 'aria-label', label);
+    setLabel(button, 'title', label);
     button.disabled = emoji.length > remaining;
     return button;
   }));
@@ -143,18 +143,18 @@ function forget(message) {
   session = null; invitation = null; sending = false;
   $('messages').replaceChildren(); $('number-choices').replaceChildren();
   $('message').value = ''; $('invitation').value = '';
-  $('fingerprint').textContent = ''; $('expiry').textContent = '';
+  setText($('fingerprint'), ''); setText($('expiry'), '');
   $('room-details').hidden = true;
   $('fingerprint').hidden = true;
   $('comparison-instructions').hidden = true;
   updateDraft();
   $('conversation').hidden = true; $('welcome').hidden = false;
   document.body.classList.remove('is-invited', 'is-invalid');
-  $('start-title').textContent = 'Ein neues Gespräch';
+  setText($('start-title'), 'Ein neues Gespräch');
   $('start-description').hidden = true;
-  $('start-label').textContent = 'Neuen Chat starten'; $('start').disabled = false;
+  setText($('start-label'), 'Neuen Chat starten'); $('start').disabled = false;
   $('ended-icon').hidden = false;
-  $('ended-message').textContent = message;
+  setText($('ended-message'), message);
   $('ended').hidden = false;
   document.body.classList.add('has-ended');
   terminal = false;
@@ -193,7 +193,7 @@ function emptyBubble(current, id, animate = false) {
   }
   node.classList.remove('is-masked');
   node.classList.add('deleted');
-  node.setAttribute('aria-label', 'Gelöschte Nachricht');
+  setLabel(node, 'aria-label', 'Gelöschte Nachricht');
   node.replaceChildren();
   delete entry.content;
   delete entry.toggle;
@@ -239,11 +239,11 @@ function setMessageHidden(entry, hidden, animate = false) {
   }
   entry.node.classList.toggle('is-masked', hidden);
   const label = hidden ? 'Nachricht für beide einblenden' : 'Nachricht für beide ausblenden';
-  entry.toggle.setAttribute('aria-label', label);
-  entry.toggle.title = label;
+  setLabel(entry.toggle, 'aria-label', label);
+  setLabel(entry.toggle, 'title', label);
   if (hidden) {
-    entry.content.textContent = maskedMessage;
-    entry.content.setAttribute('aria-label', 'Ausgeblendete Nachricht');
+    setPlainText(entry.content, maskedMessage);
+    setLabel(entry.content, 'aria-label', 'Ausgeblendete Nachricht');
     if (animate && entry.loaded) {
       const symbols = '01+·×#:';
       for (const frame of ['maskFirst', 'maskSecond', 'maskThird']) {
@@ -252,7 +252,7 @@ function setMessageHidden(entry, hidden, animate = false) {
     }
     entry.loaded = false;
   } else {
-    entry.content.removeAttribute('aria-label');
+    removeLabel(entry.content, 'aria-label');
     for (const frame of ['maskFirst', 'maskSecond', 'maskThird']) delete entry.content.dataset[frame];
   }
 }
@@ -284,6 +284,7 @@ async function renderHistory(current, packets, animate) {
         const content = document.createElement('p');
         content.className = 'message-text';
         const actions = $('message-actions').content.cloneNode(true);
+        localize(actions);
         const button = actions.querySelector('.delete-message');
         entry.content = content;
         entry.toggle = actions.querySelector('.toggle-message');
@@ -294,24 +295,25 @@ async function renderHistory(current, packets, animate) {
           openDialog($('delete-dialog'));
         });
         node.append(content, actions);
-        node.setAttribute('aria-label', own ? 'Deine Nachricht' : 'Empfangene Nachricht');
+        setLabel(node, 'aria-label', own ? 'Deine Nachricht' : 'Empfangene Nachricht');
       }
     }
     if (packet.deleted || current.deleted.has(packet.id)) { emptyBubble(current, packet.id); continue; }
     if (packet.hidden) { setMessageHidden(entry, true); continue; }
     if (entry.loaded) continue;
-    let text;
+    let text; let failed = false;
     try {
       const recipient = packet.sender === 'a' ? 'b' : 'a';
       text = await decryptMessage(current.material.keys[recipient], current.room, recipient, packet);
     } catch {
-      text = 'Diese Nachricht konnte nicht entschlüsselt werden.';
+      failed = true;
     }
     if (session !== current) return;
     if (current.deleted.has(packet.id)) continue;
     const revealing = entry.hidden === true;
     setMessageHidden(entry, false);
-    entry.content.textContent = text;
+    if (failed) setText(entry.content, 'Diese Nachricht konnte nicht entschlüsselt werden.');
+    else setPlainText(entry.content, text);
     entry.loaded = true;
     if (animate && arriving) {
       animateMessage(entry, entry.node, [
@@ -342,11 +344,11 @@ function renderGate(current) {
   $('number-gate').classList.toggle('is-idle', !canChoose);
   const title = current.failed ? 'Verbindung fehlgeschlagen'
     : gate?.selected ? 'Warte auf die andere Person' : 'Gemeinsame Zahl wählen';
-  if ($('number-title').textContent !== title) $('number-title').textContent = title;
+  setText($('number-title'), title);
   $('number-instructions').hidden = !canChoose;
   $('number-choices').hidden = current.failed;
   $('number-feedback').hidden = !feedback;
-  if ($('number-status').textContent !== feedback) $('number-status').textContent = feedback;
+  setText($('number-status'), feedback);
   $('show-info').hidden = false;
   $('fingerprint').hidden = !current.ready;
   $('comparison-instructions').hidden = !current.ready;
@@ -478,7 +480,7 @@ async function poll() {
     const matchingNumbers = current.ready && !current.unlocked && status.online;
     const connection = !status.joined ? 'Warte auf die andere Person' : !current.ready ? 'Verbindung wird abgesichert …' : !status.online ? 'Die andere Person ist gerade offline' : matchingNumbers ? 'Klickt auf die gleiche Zahl' : 'Ihr seid verbunden';
     setConnection(connection, !status.joined || !current.ready ? 'waiting' : !status.online ? 'offline' : matchingNumbers ? 'matching' : 'connected');
-    if (current.ready) $('fingerprint').textContent = current.material.code;
+    if (current.ready) setText($('fingerprint'), current.material.code);
     if (current.ready && current.unlocked && status.messages && status.revision >= current.revision) {
       await renderHistory(current, status.messages, !disconnected && messageMotionAllowed());
       if (session !== current) return;
@@ -490,7 +492,7 @@ async function poll() {
     if (error instanceof HandshakeError) {
       current.failed = true; current.ready = false; current.unlocked = false; current.offer = null; current.material = null;
       closeDelete(); current.entries.clear(); $('messages').replaceChildren();
-      $('fingerprint').textContent = ''; $('send').disabled = true;
+      setText($('fingerprint'), ''); $('send').disabled = true;
       renderGate(current);
       setConnection('Schlüsselaustausch abgebrochen', 'offline');
       notice(error.message, true);
@@ -525,25 +527,25 @@ async function enterConversation(value) {
 function activate(value) {
   session = { ...value, revision: -1, entries: new Map(), deleted: new Set(), ready: false, failed: false, unlocked: false, gate: null, choice: null, choosing: false };
   $('messages').replaceChildren(); $('history-empty').hidden = true;
-  $('waiting-text').textContent = value.role === 'a'
+  setText($('waiting-text'), value.role === 'a'
     ? 'Chat erfolgreich gestartet. Schließe diesen Tab nicht und warte hier, bis die andere Person online ist.'
-    : 'Du bist im Chat. Schließe diesen Tab nicht. Die verschlüsselte Verbindung wird aufgebaut …';
+    : 'Du bist im Chat. Schließe diesen Tab nicht. Die verschlüsselte Verbindung wird aufgebaut …');
   $('room-details').hidden = false;
   $('welcome').hidden = true; $('conversation').hidden = false;
   $('number-choices').replaceChildren(); $('number-choices').dataset.round = '';
   renderGate(session);
-  $('fingerprint').textContent = 'Wird automatisch ausgehandelt …';
-  $('expiry').textContent = new Intl.DateTimeFormat('de-AT', { hour: '2-digit', minute: '2-digit' }).format(value.expiresAt);
+  setText($('fingerprint'), 'Wird automatisch ausgehandelt …');
+  setText($('expiry'), () => new Intl.DateTimeFormat(dateLocale(), { hour: '2-digit', minute: '2-digit' }).format(value.expiresAt));
   setConnection(value.role === 'a' ? 'Warte auf die andere Person' : 'Verbindung wird abgesichert …', 'waiting');
   $('ended').hidden = true;
   document.body.classList.remove('has-ended', 'is-invalid');
   if (value.role === 'a') {
     $('invitation-panel').classList.remove('is-idle');
     completeStep('step-copy', false); completeStep('step-send', false);
-    $('invite-description').textContent = '';
+    setText($('invite-description'), '');
     $('invite-description').classList.add('sr-only');
     $('invitation').hidden = true;
-    $('copy-label').textContent = 'Link kopieren';
+    setText($('copy-label'), 'Link kopieren');
   }
   $('room-clock').hidden = false;
   clearInterval(clockTimer); updateClock(); clockTimer = setInterval(updateClock, 250);
@@ -556,10 +558,10 @@ if (fragment) {
   try {
     invitation = parseInvitation(fragment);
     api('invitation-opened', { room: invitation.room }, invitation.token).catch(() => {});
-    $('start-title').textContent = 'Du wurdest zum Chatten eingeladen.';
-    $('start-description').textContent = 'Tritt dem Gespräch über diese einmalige Einladung bei.';
+    setText($('start-title'), 'Du wurdest zum Chatten eingeladen.');
+    setText($('start-description'), 'Tritt dem Gespräch über diese einmalige Einladung bei.');
     $('start-description').hidden = false;
-    $('start-label').textContent = 'Gespräch beitreten';
+    setText($('start-label'), 'Gespräch beitreten');
     document.body.classList.add('is-invited');
   } catch {
     invalidInvitation();
@@ -573,9 +575,9 @@ if (!globalThis.crypto?.subtle || !globalThis.isSecureContext) {
 
 $('start').addEventListener('click', async () => {
   if (starting || terminal) return;
-  const label = $('start-label').textContent;
+  const label = invitation ? 'Gespräch beitreten' : 'Chat';
   starting = true; $('start').disabled = true; notice('');
-  $('start-label').textContent = invitation ? 'Verbindung wird aufgebaut …' : 'Gespräch wird erstellt …';
+  setText($('start-label'), invitation ? 'Verbindung wird aufgebaut …' : 'Gespräch wird erstellt …');
   try {
     if (invitation) {
       const prepared = await api('prepare', { room: invitation.room }, invitation.token);
@@ -604,7 +606,7 @@ $('start').addEventListener('click', async () => {
       notice(error.message || 'Verbindung fehlgeschlagen. Bitte erneut versuchen.', true);
       if (invitation && error instanceof HandshakeError) { invitation = null; terminal = true; }
     }
-  } finally { starting = false; $('start-label').textContent = $('ended').hidden ? label : 'Neuen Chat starten'; $('start').disabled = terminal; }
+  } finally { starting = false; setText($('start-label'), $('ended').hidden ? label : 'Neuen Chat starten'); $('start').disabled = terminal; }
 });
 
 $('copy').addEventListener('click', async () => {
@@ -615,13 +617,13 @@ $('copy').addEventListener('click', async () => {
     api('invitation-copied', { room: current.room }, current.token).catch(() => {});
     $('invitation-panel').classList.add('is-idle');
     completeStep('step-copy');
-    $('invite-description').textContent = 'Link kopiert.';
+    setText($('invite-description'), 'Link kopiert.');
     $('invite-description').classList.add('sr-only');
     $('invitation').hidden = true;
-    $('copy-label').textContent = 'Erneut kopieren';
+    setText($('copy-label'), 'Erneut kopieren');
   } catch {
     if (session !== current || $('invitation-panel').hidden) return;
-    $('invite-description').textContent = 'Markiere und kopiere den Link im Feld und schick ihn an die andere Person.';
+    setText($('invite-description'), 'Markiere und kopiere den Link im Feld und schick ihn an die andere Person.');
     $('invite-description').classList.remove('sr-only');
     $('invitation').hidden = false;
     $('invitation').focus();
@@ -728,7 +730,7 @@ function requestEnd(destination = null) {
   endDestination = destination;
   const deadline = Date.now() + endCountdownSeconds * 1000 + endCountdownGraceMs;
   const countdown = $('end-countdown');
-  countdown.textContent = `${endCountdownSeconds} sek`;
+  setText(countdown, '{seconds} sek', { seconds: endCountdownSeconds });
   openDialog($('end-dialog'));
   endTimer = setInterval(() => {
     if (session !== endTarget) { cancelEnd(); return; }
@@ -740,8 +742,7 @@ function requestEnd(destination = null) {
       endConversation(current, destination);
       return;
     }
-    const label = `${Math.min(seconds, endCountdownSeconds)} sek`;
-    if (countdown.textContent !== label) countdown.textContent = label;
+    setText(countdown, '{seconds} sek', { seconds: Math.min(seconds, endCountdownSeconds) });
     $('end-dialog').classList.toggle('is-urgent', seconds <= 3);
   }, 100);
 }
@@ -766,6 +767,7 @@ function openInfo() {
   if ($('room-info').open) return;
   $('general-comparison').hidden = !!session?.ready;
   if (session) $('room-info').querySelector('[value="chat"]').checked = true;
+  showVideo($('room-info').querySelector('video'));
   openDialog($('room-info'));
   $('room-info').querySelector('.modal-content').scrollTop = 0;
   document.body.classList.add('info-open');
@@ -782,7 +784,10 @@ $('delete-dialog').addEventListener('close', () => {
   if (!$('delete-dialog').open) deleteTarget = null;
 });
 $('close-info').addEventListener('click', closeInfo);
-$('room-info').addEventListener('close', () => document.body.classList.remove('info-open'));
+$('room-info').addEventListener('close', () => {
+  $('room-info').querySelector('video').pause();
+  document.body.classList.remove('info-open');
+});
 $('room-info').addEventListener('click', (event) => {
   if (event.target !== $('room-info')) return;
   const rect = $('room-info').getBoundingClientRect();

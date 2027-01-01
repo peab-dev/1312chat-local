@@ -20,7 +20,7 @@
   --base: .26s;
   --slow: .42s;
   --out: cubic-bezier(.22, 1, .36, 1);
-  --splash-end: 3.1s;
+  --splash-end: 3.4s;
 
   --gutter: 24px;
   --column: 800px;
@@ -72,6 +72,13 @@ h2 { font-size: 20px; line-height: 1.25; letter-spacing: -.025em; }
 .brand { display: flex; align-items: center; width: fit-content; font-size: 22px; font-weight: 700; letter-spacing: -.04em; text-decoration: none; }
 .brand > span { font-weight: 400; }
 .brand-logo { width: 32px; height: auto; margin-right: 9px; }
+/* Language: beside the logo during a conversation, otherwise in the corner. */
+.languages { position: absolute; top: var(--safe-top); right: var(--gutter); display: flex; align-items: center; min-height: inherit; }
+.languages button { min-width: 36px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 500; transition: color var(--fast) ease-out; }
+.languages button + button { border-image: linear-gradient(transparent 34%, var(--line) 34% 66%, transparent 66%) 1; border-left: 1px solid; }
+.languages button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+@media (hover: hover) { .languages button:hover { color: var(--blue); } }
+body:has(#conversation:not([hidden])) .languages { position: static; margin-left: 12px; }
 main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 
 /* Buttons */
@@ -532,14 +539,16 @@ body.info-open, body:has(:is(.delete-dialog, .end-dialog)[open]) { overflow: hid
 .flow-steps li::before { content: counter(step); background: var(--light); color: var(--blue); }
 .flow-steps li::after { content: "✓"; content: "✓" / ""; background: var(--done); color: var(--white); opacity: 0; }
 
-/* Everything beyond the picture waits behind one button. */
-.more { margin-top: 18px; }
+/* The video comes first; text and animations wait behind one button. */
+.info-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #121d30; }
+.more .tabs { margin: 24px 0; }
+.more { margin-top: 20px; }
 .more summary { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-height: 44px; margin-inline: auto; list-style: none; cursor: pointer; }
 .more summary::-webkit-details-marker { display: none; }
 .more summary svg { transition: transform var(--base) var(--out); }
 .more[open] summary svg { transform: rotate(180deg); }
 .more[open] .more-closed, .more:not([open]) .more-open { display: none; }
-.more-content { padding-top: 24px; }
+.flow + .more-content { padding-top: 28px; }
 .info-summary { margin: 0; padding-left: 20px; }
 .info-summary li + li { margin-top: 7px; }
 .info-link { color: var(--blue); font-weight: 650; text-underline-offset: 3px; }
@@ -560,7 +569,7 @@ body.info-open, body:has(:is(.delete-dialog, .end-dialog)[open]) { overflow: hid
 .danger:focus-visible { background: #6b1721; }
 .keep-chat:focus-visible { background: #0b4527; }
 :is(button.edge, .choice, select.edge):focus-visible { --edge-fill: var(--light); }
-:is(.brand, .info-link, .one-time-back, .destroy-copy):focus-visible { color: var(--blue-deep); text-decoration: underline 2px; text-underline-offset: 4px; }
+:is(.brand, .languages button, .info-link, .one-time-back, .destroy-copy):focus-visible { color: var(--blue-deep); text-decoration: underline 2px; text-underline-offset: 4px; }
 
 @media (max-width: 620px) {
   :root { --gutter: 16px; }
@@ -594,9 +603,10 @@ body.info-open, body:has(:is(.delete-dialog, .end-dialog)[open]) { overflow: hid
   .has-ended .choice { min-height: 88px; padding-block: 14px; }
 }
 @media (max-width: 480px) { .tabs label { font-size: 14px; } .flow-steps { gap: 2px; } }
+/* Logo, language and clock share one line. */
+@media (max-width: 400px) { .room-clock .countdown > span:first-child { display: none; } }
 @media (max-width: 350px) {
   .tabs label { font-size: 13px; }
-  .room-clock .countdown > span:first-child { display: none; }
   .chat-hint { padding: 16px 14px; }
   .button { padding-inline: 12px; }
 }
@@ -856,10 +866,15 @@ body:has(#compose-panel:not([hidden])) .shell { height: 100dvh; min-height: 330p
 .splash-wordmark { color: var(--ink); font-size: 46px; font-weight: 700; letter-spacing: -1.6px; line-height: 1.2; animation: splash-wordmark-enter .4s var(--out) .8s both; }
 .splash-wordmark span { font-weight: 400; }
 .splash-screen ~ .shell { visibility: hidden; animation: splash-reveal .6s var(--out) calc(var(--splash-end) + .12s) both; }
-.splash-tagline { position: relative; grid-area: 1 / 1; max-width: 700px; padding: 24px; color: var(--blue); font-size: clamp(27px, 8vw, 48px); font-weight: 600; line-height: 1.3; letter-spacing: -.035em; text-align: center; animation: splash-content-exit .24s ease-in calc(var(--splash-end) - .16s) forwards; }
+.splash-tagline { position: relative; grid-area: 1 / 1; max-width: 700px; padding: 24px; color: var(--ink); font-size: clamp(30px, 9.4vw, 64px); font-weight: 800; line-height: 1.15; letter-spacing: -.035em; text-align: center; animation: splash-content-exit .24s ease-in calc(var(--splash-end) - .16s) forwards; }
+:root:lang(en) .splash-tagline p:lang(de), :root:lang(de) .splash-tagline p:lang(en) { display: none; }
 .splash-line, .splash-conversation { display: block; white-space: nowrap; }
-.splash-conversation { color: #000; }
-.splash-letter { display: inline-block; opacity: 0; animation: splash-letter-fade .6s ease-out calc(1.5s + var(--letter) * .02s) forwards; }
+.splash-line { font-size: .64em; font-weight: 700; letter-spacing: -.03em; }
+/* From blue through violet and pink to orange, one shade per letter. */
+.splash-safe { --shades: 3; }
+p:lang(en) > .splash-line > .splash-safe { --shades: 11; }
+.splash-safe .splash-letter { color: hsl(calc(222 + 168 * var(--letter) / var(--shades)) 100% 58%); }
+.splash-letter { display: inline-block; opacity: 0; animation: splash-letter-fade .6s ease-out calc(1.5s + var(--letter) * .017s) forwards; }
 .splash-eyes { display: flex; justify-content: center; gap: 16px; margin-top: 28px; }
 .splash-eyes svg { width: 40px; height: 30px; color: var(--blue); animation: splash-eye-open .42s var(--out) 2.15s both; }
 .splash-eyes svg:nth-child(2) { animation-delay: 2.23s; }
@@ -920,3 +935,12 @@ body:has(#compose-panel:not([hidden])) .shell { height: 100dvh; min-height: 330p
 .splash-letter.letter-31 { --letter: 31; }
 .splash-letter.letter-32 { --letter: 32; }
 .splash-letter.letter-33 { --letter: 33; }
+.splash-letter.letter-34 { --letter: 34; }
+.splash-letter.letter-35 { --letter: 35; }
+.splash-letter.letter-36 { --letter: 36; }
+.splash-letter.letter-37 { --letter: 37; }
+.splash-letter.letter-38 { --letter: 38; }
+.splash-letter.letter-39 { --letter: 39; }
+.splash-letter.letter-40 { --letter: 40; }
+.splash-letter.letter-41 { --letter: 41; }
+.splash-letter.letter-42 { --letter: 42; }

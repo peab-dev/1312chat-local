@@ -1,7 +1,8 @@
 import http from 'node:http';
 import https from 'node:https';
-import { readFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { createReadStream, readFileSync } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
+import { pipeline } from 'node:stream/promises';
 import { randomBytes, randomInt, createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +31,8 @@ const assets = new Map([
   ['/1time/', ['one-time.html', 'text/html; charset=utf-8']],
   ['/one-time.js', ['one-time.js', 'text/javascript; charset=utf-8']],
   ['/one-time.css', ['one-time.css', 'text/css; charset=utf-8']],
+  ['/i18n.js', ['i18n.js', 'text/javascript; charset=utf-8']],
+  ['/en.js', ['en.js', 'text/javascript; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/crypto.js', ['crypto.js', 'text/javascript; charset=utf-8']],
   ['/handshake.js', ['handshake.js', 'text/javascript; charset=utf-8']],
@@ -38,7 +41,25 @@ const assets = new Map([
   ['/vendor/hpke.js.LEGAL.txt', ['vendor/hpke.js.LEGAL.txt', 'text/plain; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/logo.png', ['logo.png', 'image/png']],
+  ...['erklaervideo', 'erklaervideo-en'].flatMap(name => [
+    [`/${name}.jpg`, [`../docs/bilder/${name}.jpg`, 'image/jpeg']],
+    [`/${name}.mp4`, [`../docs/bilder/${name}.mp4`, 'video/mp4']],
+  ]),
 ].map(([route, [file, type]]) => [route, { type, path: new URL(`./public/${file}`, import.meta.url) }]));
+
+/** Streams a video, in parts when the player asks for them. */
+async function sendVideo(req, res, { type, path }) {
+  const { size } = await stat(path);
+  const [, first, last] = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '') || [];
+  const partial = Boolean(first || last);
+  const start = first ? Number(first) : last ? Math.max(0, size - Number(last)) : 0;
+  const end = first && last ? Math.min(Number(last), size - 1) : size - 1;
+  if (start > end) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }); res.end(); return; }
+  res.writeHead(partial ? 206 : 200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1,
+    ...(partial ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {}) });
+  // Players drop connections while seeking; that is no error.
+  await pipeline(createReadStream(path, { start, end }), res).catch(() => {});
+}
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -191,7 +212,7 @@ export function createApp({ origin, tls, now = Date.now, roomTTL = 3_600_000, on
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'");
     const reply = (status, value) => {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(value));
@@ -216,6 +237,12 @@ export function createApp({ origin, tls, now = Date.now, roomTTL = 3_600_000, on
       const path = req.url;
       if (req.method === 'GET' && assets.has(path)) {
         const asset = assets.get(path);
+        if (path.startsWith('/erklaervideo')) {
+          // The public videos are the only files a cache may keep.
+          res.setHeader('Cache-Control', 'public, max-age=3600');
+          res.removeHeader('Pragma');
+          if (asset.type === 'video/mp4') { await sendVideo(req, res, asset); return; }
+        }
         const content = await readFile(asset.path);
         res.writeHead(200, { 'Content-Type': asset.type }); res.end(content); return;
       }

@@ -20,7 +20,8 @@
   --base: .26s;
   --slow: .42s;
   --out: cubic-bezier(.22, 1, .36, 1);
-  --splash-end: 3.4s;
+  --splash-claim: 2.2s; /* The logo makes way for the claim. */
+  --splash-end: 4.8s;
 
   --gutter: 24px;
   --column: 800px;
@@ -822,7 +823,7 @@ body:has(#compose-panel:not([hidden])) .shell { height: 100dvh; min-height: 330p
     splash-dismiss .3s ease-out calc(var(--splash-end) + .08s) forwards;
 }
 .splash-content {
-  --logo: clamp(132px, 38vw, 156px);
+  --logo: clamp(156px, 48vw, 204px);
   position: relative;
   grid-area: 1 / 1;
   display: flex;
@@ -830,7 +831,7 @@ body:has(#compose-panel:not([hidden])) .shell { height: 100dvh; min-height: 330p
   align-items: center;
   gap: 26px;
   padding: 24px;
-  animation: splash-content-exit .24s ease-in 1.3s forwards;
+  animation: splash-content-exit .24s ease-in calc(var(--splash-claim) - .2s) forwards;
 }
 /* The edge colours light up once behind the logo and once, softer, behind the tagline. */
 .splash-content::before, .splash-tagline::before {
@@ -849,11 +850,11 @@ body:has(#compose-panel:not([hidden])) .shell { height: 100dvh; min-height: 330p
   filter: blur(34px);
   opacity: 0;
   pointer-events: none;
-  animation: splash-glow 1.4s ease-in-out .1s both;
+  animation: splash-glow 2.1s ease-in-out .1s both;
 }
 /* Centred on the logo itself, not on logo and wordmark together. */
 .splash-content::before { top: calc(24px + var(--logo) * 381 / 732); }
-.splash-tagline::before { --glow-peak: .3; animation-duration: 1.35s; animation-delay: 1.5s; }
+.splash-tagline::before { --glow-peak: .3; animation-duration: 2s; animation-delay: var(--splash-claim); }
 .splash-logo { display: block; width: var(--logo); height: auto; }
 /* The strokes are drawn in the edge colours and settle to the brand blue. */
 .splash-logo stop { stop-color: #4d8bff; animation: splash-logo-color .4s ease-in-out .6s forwards; }
@@ -863,7 +864,7 @@ body:has(#compose-panel:not([hidden])) .shell { height: 100dvh; min-height: 330p
 .splash-logo path { stroke-dasharray: 1; animation: splash-logo-draw .7s cubic-bezier(.45, .05, .25, 1) both; }
 .splash-logo .splash-logo-arrow { animation-duration: .38s; animation-delay: .3s; }
 .splash-logo .splash-logo-tips { animation-duration: .3s; animation-delay: .52s; }
-.splash-wordmark { color: var(--ink); font-size: 46px; font-weight: 700; letter-spacing: -1.6px; line-height: 1.2; animation: splash-wordmark-enter .4s var(--out) .8s both; }
+.splash-wordmark { color: var(--ink); font-size: clamp(54px, 16.5vw, 66px); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; animation: splash-wordmark-enter .4s var(--out) .8s both; }
 .splash-wordmark span { font-weight: 400; }
 .splash-screen ~ .shell { visibility: hidden; animation: splash-reveal .6s var(--out) calc(var(--splash-end) + .12s) both; }
 .splash-tagline { position: relative; grid-area: 1 / 1; max-width: 700px; padding: 24px; color: var(--ink); font-size: clamp(30px, 9.4vw, 64px); font-weight: 800; line-height: 1.15; letter-spacing: -.035em; text-align: center; animation: splash-content-exit .24s ease-in calc(var(--splash-end) - .16s) forwards; }
@@ -874,12 +875,12 @@ body:has(#compose-panel:not([hidden])) .shell { height: 100dvh; min-height: 330p
 .splash-safe { --shades: 3; }
 p:lang(en) > .splash-line > .splash-safe { --shades: 11; }
 .splash-safe .splash-letter { color: hsl(calc(222 + 168 * var(--letter) / var(--shades)) 100% 58%); }
-.splash-letter { display: inline-block; opacity: 0; animation: splash-letter-fade .6s ease-out calc(1.5s + var(--letter) * .017s) forwards; }
+.splash-letter { display: inline-block; opacity: 0; animation: splash-letter-fade .6s ease-out calc(var(--splash-claim) + var(--letter) * .017s) forwards; }
 .splash-eyes { display: flex; justify-content: center; gap: 16px; margin-top: 28px; }
-.splash-eyes svg { width: 40px; height: 30px; color: var(--blue); animation: splash-eye-open .42s var(--out) 2.15s both; }
-.splash-eyes svg:nth-child(2) { animation-delay: 2.23s; }
-.splash-eyes svg:nth-child(3) { animation-delay: 2.31s; }
-.splash-eyes svg:nth-child(4) { animation-delay: 2.39s; }
+.splash-eyes svg { width: 40px; height: 30px; color: var(--blue); animation: splash-eye-open .42s var(--out) calc(var(--splash-claim) + .65s) both; }
+.splash-eyes svg:nth-child(2) { animation-delay: calc(var(--splash-claim) + .73s); }
+.splash-eyes svg:nth-child(3) { animation-delay: calc(var(--splash-claim) + .81s); }
+.splash-eyes svg:nth-child(4) { animation-delay: calc(var(--splash-claim) + .89s); }
 @keyframes edge-circle { to { --edge-angle: 460deg; } }
 @keyframes choice-enter { from { opacity: 0; transform: translateY(18px) scale(.97); } }
 @keyframes splash-background { to { background: var(--paper); } }

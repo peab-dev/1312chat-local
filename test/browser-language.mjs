@@ -193,7 +193,7 @@ try {
     assert.deepEqual(await page.locator('.splash-tagline p').evaluateAll(all => all.filter(el => getComputedStyle(el).display !== 'none').map(el => el.getAttribute('aria-label'))), [tagline]);
     assert.ok(await page.locator('.splash-tagline').evaluate(el => [...el.querySelectorAll('span')].every(span => span.getBoundingClientRect().right <= innerWidth)));
     if (locale !== 'fr-FR') {
-      await page.waitForTimeout(2_700);
+      await page.waitForTimeout(3_900);
       await shot(page, `intro-${locale.slice(0, 2)}`);
     }
     await context.close();
